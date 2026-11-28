@@ -1,0 +1,1 @@
+Release 2026.1128.0 (the user, 2026-11-28): today's first merge to main. Bump VERSION, the CHANGES release line; rebuild every deliverable through the just recipes; just release-check and just check; PR to dev. After it merges: dev into main, just publish.

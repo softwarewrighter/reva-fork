@@ -1,0 +1,9 @@
+number = 81
+slug = "local-release-2026-1128-0"
+status = "completed"
+description = "Release 2026.1128.0 (the user, 2026-11-28): today's first merge to main. Bump..."
+role = "production"
+context_files = []
+created_at = "2026-11-28T12:39:58"
+completed_at = "2026-11-28T13:10:20"
+commits = ["3c1967904dfaff236cc53bdf8156e4ac1d06908e"]

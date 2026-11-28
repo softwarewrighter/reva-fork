@@ -11,6 +11,11 @@ Categories: `feat` new capability, `fix` a bug or wrong behavior,
 decision recorded, `plan` saga planning and reordering, `release` a
 version, `chore` bookkeeping (saga records, branch syncs).
 
+## 2026-11-28
+
+- 13:05 `chore` Step local-release-2026-1128-0 complete (saga record): `just check` green at 3c19679, release-check ok for every deliverable.
+- 12:45 `release` 2026.1128.0, at the user's request: today's first merge to main. Since 2026.1121.0: plan for desktop installers and Windows testing (#117); CI on Linux, macOS and Windows, SQLite linked, not compiled (#118); desktop installers for a package, macOS .dmg/.app and Linux .deb/.rpm, `just installer` (#119); Windows required in CI, every golden passing there, a Windows setup.exe installer checked (#120); the installers tested through a user's life on all three systems, install, check, upgrade, uninstall (#121, CoSy's asks 26 and 28). `plan`: step local-release-2026-1128-0 inserted before local-examples-triage. Checked before the PR, built through the recipes at the release commit (just release-check): reva --version; the web page's VM (banner, footer); reva-serve --version and the page inside it; the desktop app (reva-desktop --about: its version, page and VM).
+
 ## 2026-11-27
 
 - 13:53 `chore` Step local-installer-tests complete (saga record): CI run 46052033087 green on Linux, macOS and Windows, each installer installed, checked, upgraded and uninstalled.
