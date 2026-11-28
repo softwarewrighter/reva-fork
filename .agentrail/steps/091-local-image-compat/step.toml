@@ -1,4 +1,4 @@
-number = 90
+number = 91
 slug = "local-image-compat"
 status = "pending"
 description = "Feature: decide with the user the compatibility promise for saved images (ima..."
