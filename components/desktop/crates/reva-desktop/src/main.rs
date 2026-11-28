@@ -30,25 +30,45 @@
 //! below are the whole native surface, and every path they take is checked
 //! to stay under the root.
 
+// A Windows (GUI) program: no console window opens with it (console.rs).
+#![cfg_attr(windows, windows_subsystem = "windows")]
+
 use std::process::ExitCode;
 use std::sync::Mutex;
 
 use reva_desktop_state::about::about as about_text;
 use reva_desktop_state::options::{USAGE, parse_args};
 use reva_desktop_state::state::{State, build_state};
+use reva_desktop_user::install::{about_package, bundle_resources, installed_package};
 
 mod commands;
+mod console;
 mod sql;
 mod windows;
 
 fn main() -> ExitCode {
+    console::attach_parent();
     let context = tauri::generate_context!();
-    let options = match parse_args() {
+    let mut options = match parse_args() {
         Ok(o) => o,
         Err(e) => return usage_error(&e),
     };
+    // an installer's package (scripts/make-installer.sh), unless --package
+    if options.package.is_none() {
+        let resources =
+            tauri::utils::platform::resource_dir(context.package_info(), &tauri::Env::default());
+        // Tauri refuses a macOS path through a symlink (/var/... is one):
+        // then the bundle's Resources by the program's real path
+        let real = || {
+            std::env::current_exe()
+                .ok()
+                .and_then(|e| bundle_resources(&e))
+        };
+        options.package = installed_package(resources.ok()).or_else(|| installed_package(real()));
+        options.installed = options.package.is_some();
+    }
     if options.about {
-        return about(&context);
+        return about(&context, &options);
     }
     let mut state = match build_state(options) {
         Ok(s) => s,
@@ -141,7 +161,7 @@ fn usage_error(e: &str) -> ExitCode {
 
 /// `--about`: the version and build of the page built into this app (what
 /// its footer and banner show), without opening a window.
-fn about(context: &tauri::Context) -> ExitCode {
+fn about(context: &tauri::Context, o: &reva_desktop_state::options::Options) -> ExitCode {
     let asset = |name: &str| {
         let key = tauri::utils::assets::AssetKey::from(name);
         context
@@ -155,5 +175,8 @@ fn about(context: &tauri::Context) -> ExitCode {
         "{}",
         about_text(&version, &asset("index.html"), &asset("reva.wasm"))
     );
+    if let Some(p) = &o.package {
+        print!("{}", about_package(p, o.installed, o.user.as_deref()));
+    }
     ExitCode::SUCCESS
 }

@@ -1,0 +1,1 @@
+Release 2026.1128.0: VERSION bumped and the CHANGES release line (3c19679). just release-check: every deliverable (reva, web page, reva-serve and its page, reva-desktop --about) is 2026.1128.0 from 3c19679; just check green. After the PR merges: dev into main and just publish.

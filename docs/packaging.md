@@ -95,7 +95,8 @@ The same tree as one local binary per OS: [serve.md](serve.md)
 
 ```bash
 cargo install tauri-cli --version "^2" --locked     # once, ~8 min
-components/desktop/build.sh --bundle                           # installers in target/release/bundle/
+components/desktop/build.sh --bundle                           # plain Reva's installers in target/release/bundle/
+just installer [PACKAGE_DIR]                         # a package's (below), in target/installer/
 ```
 
 `tauri.conf.json` lists `deb`, `rpm`, `app`, `dmg`, `nsis` and `msi`, and
@@ -139,27 +140,174 @@ Installers are signed with `bundle.windows.certificateThumbprint` (or a
 needs WiX, which the bundler downloads, and it only builds on Windows. NSIS
 can also be cross-built (section 5).
 
+### Installers for a package (`just installer`)
+
+```bash
+just installer tests/installer-demo        # or scripts/make-installer.sh [--native] [PACKAGE_DIR]
+```
+
+This bundles reva-desktop with a package folder into installers in
+`target/installer/`. It makes a universal `.dmg` on macOS (`--native` builds
+only this Mac's architecture, which is quicker) and a `.deb` and `.rpm` on
+Linux. With no folder it bundles plain Reva. Each file name carries the
+package's version and reva-fork's, for example
+`Reva-Demo_1.0.0_reva-2026.1121.0_universal.dmg`. The About dialog and the
+footer show both versions too ("Reva Demo 1.0.0 on reva-fork ...").
+
+**The installed app.** The package ships read-only inside the install, as
+Tauri resources in `package/`:
+
+- macOS: `Reva Demo.app/Contents/Resources/package`;
+- Linux: `/usr/lib/<name>/package`.
+
+Started without `--package`, the app finds the package there. The user's
+files live in **Documents/&lt;userFolder&gt;**:
+
+- macOS: `~/Documents`;
+- Linux: the XDG documents folder, else `~/Documents`;
+- Windows: the user's Documents folder.
+
+The VM sees the package's files with the user's copies over them. Reads
+look in the user's folder first, and every write goes there. The `seed`
+files are copied into the folder only when they are missing, so an
+upgrade never overwrites a user's file. Upgrading or uninstalling leaves
+the folder alone. A file the user deletes that the package also ships
+shows the package's copy again on the next start. `--user DIR` gives the
+same layering to an uninstalled package (`--package DIR --user DIR2`), for
+testing.
+
+**Manifest fields the installer uses** (`reva-package.json`; the app's other
+fields: `Manifest` in `reva-desktop-pkg`):
+
+| field | use |
+| --- | --- |
+| `name` | required: the app's name (`productName`), the `.app`, the Linux binary (`reva-demo`: lower case, `-` for other characters), the default user folder |
+| `about.version` | the installer's version (made semver: `2026.0105.0` becomes `2026.105.0`), else reva-fork's |
+| `identifier` | the bundle id; default `com.softwarewrighter.reva.<binary>` |
+| `icon` | a square PNG in the package: the bundles' icon set (`cargo tauri icon`); default Reva's |
+| `files` | if present, ships only the manifest and its `start`, `files`, `seed`, `icon` and `image` files; if absent, the whole folder except dot files |
+| `userFolder` | the folder under Documents (one plain name; default `name`) |
+| `seed` | package files copied into the user's folder when missing (start data, such as a `.csy`) |
+
+**Unsigned, first start** (the user, 2026-11-22: no paid signing).
+
+- macOS: the app is ad-hoc signed, so Apple Silicon runs it, but it isn't
+  notarized. Open it once, then go to System Settings › Privacy &
+  Security and choose Open Anyway. Or run `xattr -dr
+  com.apple.quarantine "/Applications/Reva Demo.app"`.
+- Windows: SmartScreen warns. Choose More info, then Run anyway, or
+  Unblock it in the file's Properties.
+- Linux packages aren't signed: `sudo apt install ./NAME.deb` or `sudo
+  dnf install ./NAME.rpm`.
+
+The signing settings above still work if a certificate is given:
+`APPLE_SIGNING_IDENTITY` replaces the ad-hoc identity. For Windows,
+SignPath Foundation's free signing for open source could fill
+`bundle.windows.signCommand` later.
+
+**Checked** (step local-installer-tests). `tests/check-installed.sh APP
+[PACKAGE_VERSION]` checks any installed package app, by hand or from
+another project's release script (CoSy's `check-release.sh --installed`).
+`tests/check-installed.ps1 -App ...` does the core of it in PowerShell, on
+Windows without Git Bash. The user's folder goes under a throwaway
+`REVA_DOCUMENTS`, which the app reads in place of Documents, so a check
+never touches a user's real folder. It checks:
+
+- the package is installed (and on Windows `sqlite3.dll` next to the app);
+- macOS: the signature (ad-hoc) verifies;
+- `--about` shows reva-fork's version and, for a package, its name and
+  version, where it is installed and the user's folder (`package:`,
+  `package dir:`, `user folder:`);
+- the app starts and evaluates, and `version` shows reva-fork's commit;
+- the user's folder is made under Documents, and on a fresh folder the
+  seed files are copied from the package;
+- the user's copy of a file is read over the package's;
+- writes land in the user's folder, never in the install;
+- `save` writes an image there, and the app restarts from it;
+- turtle graphics draw in their own window (`[canvas: 768 lines]`).
+
+`scripts/installer-lifecycle.sh` takes the demo package
+(`tests/installer-demo`) through a user's life on the OS it runs on. CI
+runs it on all three:
+
+1. build the installer at 1.0.0 and at 1.0.1;
+2. install 1.0.0 as a user does: macOS, the `.dmg` mounted and the app
+   copied out; Linux, the `.deb` with apt; Windows, `setup.exe /S` (per
+   user, no admin rights), with the build's `sqlite3.dll` off PATH;
+3. run the checks, and take a screenshot with an IUP dialog and turtle
+   drawing open;
+4. add the user's own files, install 1.0.1 over it, run the checks again
+   (on Windows the `.ps1` too): the new version runs, the user's files
+   are kept;
+5. uninstall: the app is gone, the user's folder is still there.
+
+**Results** (CI run 46052033087, 2026-11-27, reva-fork 2026.1121.0):
+
+| OS | install | checks (1.0.0, then 1.0.1 over it) | upgrade keeps the user's files | uninstall keeps the user's folder | screenshot |
+|---|---|---|---|---|---|
+| Linux (ubuntu-latest) | `.deb` with apt | all pass | yes | yes | black: Xvfb's capture misses what WebKitGTK draws (to look into) |
+| macOS (macos-latest, arm64) | `.dmg` mounted, app copied | all pass, ad-hoc signature verifies | yes | yes | the app, the IUP dialog, the turtle drawing; footer "Reva Demo 1.0.0 on reva-fork 2026.1121.0" |
+| Windows (windows-latest) | `setup.exe /S`, per user | all pass, the `.ps1` too, without the build's `sqlite3.dll` on PATH | yes | yes | the app, the IUP dialog, the turtle drawing |
+
+Found and fixed on the way: an app started through a symlinked path on
+macOS lost its package (Tauri refuses such a path; it now finds its
+bundle by the real path), and `--about` did not name the package.
+
+The installers and screenshots are the CI run's artifacts
+(`installers-<OS>`). Not checked automatically in the installed app:
+IUP and CD pixels (the browser page's pixel test, `cd-pixels.mjs`,
+covers the same page code; the screenshots show the installed app), and
+the first start of an unsigned download (Gatekeeper and SmartScreen
+only act on files downloaded by a browser: a by-hand check, below).
+
+**Windows** (`setup.exe`, NSIS, `installMode` currentUser, so no admin
+rights are needed, with the WebView2 bootstrapper) is set in
+`tauri.conf.json`; `just installer` makes it in Git Bash with Visual
+Studio's build tools, and ships `sqlite3.dll` next to the app.
+
+**By hand, before a release** (a download from a browser, on each OS):
+open the installer as a user would, accept the warning once (above), start
+the app from the Start menu, Launchpad or the desktop menu, and run
+`tests/check-installed.sh` (or the `.ps1`) on it.
+
+**CoSy's ask 26** (ba-cosy-zip-fork `docs/reva-fork-asks.md`), answered:
+
+- `just installer` makes the macOS, Linux and Windows installers, and CI
+  installs, upgrades, uninstalls and checks each.
+- The installed app follows CoSy's choices: the user folder is
+  Documents/CoSy (`"userFolder": "CoSy"`), reads look there first, writes
+  go there, and only `CoSy.csy` is copied on first start (`"seed":
+  ["CoSy.csy"]`). `CoSy.orig.csy` stays readable in the install.
+- No AppImage: it would bundle WebKitGTK, which is LGPL.
+
 ## 5. Windows 10 and later
 
 ### Status
 
 | Part | State |
 |---|---|
-| `reva.exe` | works under Wine since this change: file paths were broken on Windows (`include t.f` found nothing) and are fixed now (reva-hostpath's `paths.rs`, unit-tested on every host). Not yet run on real Windows |
-| browser page | the same wasm on any browser; should work in Edge and Chrome on Windows; not yet checked there |
-| `reva-desktop.exe` | builds (this change adds the `icon.ico` that a Windows build needs, and the `nsis`/`msi` targets); not run: it needs WebView2, which Wine lacks |
-| scripts (`build.sh`, `smoke.sh`, gates, `make-subset.sh`) | bash or POSIX sh; run them in Git Bash (it includes perl) |
+| CI | since step local-ci (2026-11-23): `.github/workflows/ci.yml` runs the whole gate (`scripts/check.sh`) and the desktop smoke test on `windows-latest` (x64, MSVC, Git Bash) as on macOS and Linux, then builds the demo package's `setup.exe`, installs it silently and checks the installed app. Required since step local-windows-goldens (2026-11-25): a PR is ready when Windows is green too |
+| `reva.exe` | builds, passes every component's tests, release-check and all 70 goldens on real Windows (CI), the same as on macOS and Linux. Step local-windows-goldens fixed the 9 that differed: drive paths (`D:/a/x.f`, `C:\a\x.f`) were taken as relative (gap 2), a shell command's status was not a wait status (`shell_code @ 256 /` gave 0 for `exit 3`), `--port-check` printed `.\x.f`, and two tests were Unix-only (the turtle test saved to `/tmp`; line editing ran at a Unix pty, now at a ConPTY through pywinpty) |
+| browser page | the web tests, the CD pixel test among them, pass in Chrome on Windows (CI) |
+| `reva-desktop.exe` | builds and passes its tests and release-check (`--about`) on Windows; a Windows (GUI) program, so no console window opens (gap 1 below, fixed); smoke test in CI: all 11 checks pass (the turtle window once hung: a synchronous command building a window deadlocks on Windows; `open_window` is `async` now) |
+| SQLite | the official `sqlite3.dll` (3.54.1), linked, not compiled: `scripts/sqlite-dll.sh` ([sqlite.md](sqlite.md#how-it-works)); it ships next to the `.exe` |
+| line ends | `.gitattributes` (`* -text`): files are checked out as stored, so Git for Windows does not add CR (it broke `VERSION` and the scripts) |
+| scripts (`build.sh`, `smoke.sh`, gates, `make-subset.sh`) | bash or POSIX sh; they run in Git Bash (it includes perl) |
 
 Known Windows gaps, to fix after a first run on real Windows:
 
-1. **A console window opens with the desktop app.** It is built as a
-   console program so that `--print-output` and `smoke.sh` work. The usual
-   fix is `windows_subsystem = "windows"` plus attaching to the parent's
-   console when `--print-output` is given.
-2. **Absolute paths in Forth are written `/C:/dir/file`.** The VM's paths
-   are `/`-rooted, and a host path `C:\dir` is `/C:/dir` to the VM.
-   Relative paths and `/` separators work as usual. `C:\dir\file` written
-   in Forth is treated as a relative name (checked under Wine).
+1. **A console window opened with the desktop app** (fixed, step local-ci).
+   It is a Windows (GUI) program now (`windows_subsystem = "windows"`), so
+   none opens; started from cmd or PowerShell it attaches to that console,
+   so `--about` and `--print-output` still print there
+   (`reva-desktop/src/console.rs`), and redirected output (Git Bash,
+   `smoke.sh`) works as before. Checked in CI through redirection; the
+   console case wants a by-hand look on Windows.
+2. **Absolute paths in Forth** (fixed, step local-windows-goldens). The
+   VM's paths are `/`-rooted, and a host path `C:\dir` is `/C:/dir` to
+   the VM. A program may also write `C:\dir\file` or `C:/dir/file`: on
+   Windows a drive path is absolute and `\` separates like `/`
+   (`reva-hostpath`'s `user_path`).
 3. **End of input at the console is Ctrl-Z then Enter**, not Ctrl-D.
 
 ### How to build for Windows
@@ -167,8 +315,8 @@ Known Windows gaps, to fix after a first run on real Windows:
 | Way | Good for | How |
 |---|---|---|
 | **Cross-build on Linux** (checked) | quick checks; the CLI for release | `rustup target add x86_64-pc-windows-gnu`, `sudo apt install mingw-w64`, then `cargo build --release --target x86_64-pc-windows-gnu ` in `components/cli/`. Run it with `wine` (`sudo apt install wine64`): pipe input works, and there is no interactive console. The desktop app also builds with this target (`cargo build --release --target x86_64-pc-windows-gnu` in `components/desktop/`), but a GNU build loads `WebView2Loader.dll`, which must ship next to it. An NSIS installer can be cross-built with `cargo tauri build --runner cargo-xwin --target x86_64-pc-windows-msvc` (needs `cargo-xwin`, `nsis` and `lld`); this was not tried |
-| **Native on Windows** | release installers, and the real test | Install [rustup](https://rustup.rs) with the MSVC toolchain and the Visual Studio Build Tools ("Desktop development with C++"), plus [Git for Windows](https://gitforwindows.org) for Git Bash. Then, in Git Bash: `rustup target add wasm32-unknown-unknown`, `cargo install tauri-cli --version "^2" --locked`, `just test`, and `components/desktop/build.sh --bundle`. The MSVC build links the WebView2 loader statically, so there is no extra DLL |
-| **CI** (proposed, not added) | repeatable release builds | a `windows-latest` GitHub Actions job running the same commands; see 6 |
+| **Native on Windows** | release installers, and the real test | Install [rustup](https://rustup.rs) with the MSVC toolchain and the Visual Studio Build Tools ("Desktop development with C++"), plus [Git for Windows](https://gitforwindows.org) for Git Bash. Then, in Git Bash: `scripts/sqlite-dll.sh` and set `SQLITE3_LIB_DIR` and `PATH` as it says, `rustup target add wasm32-unknown-unknown`, `cargo install tauri-cli --version "^2" --locked`, `just test`, and `components/desktop/build.sh --bundle`. The MSVC build links the WebView2 loader statically, so there is no extra DLL |
+| **CI** (since step local-ci) | every push and PR | `.github/workflows/ci.yml`: the `windows-latest` job runs `scripts/sqlite-dll.sh x64`, then `scripts/check.sh` and `components/desktop/smoke.sh` in Git Bash |
 
 A Mac can run Windows 11 ARM in a VM (UTM or Parallels). There, build
 `aarch64-pc-windows-msvc` natively, or run the x64 builds under
