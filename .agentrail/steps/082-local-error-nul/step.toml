@@ -1,8 +1,9 @@
 number = 82
 slug = "local-error-nul"
-status = "in-progress"
+status = "completed"
 description = "CoSy's ask 5 (the user, 2026-11-29: fix bugs): after 'ERROR: unknown word: fo..."
 role = "production"
 context_files = []
 created_at = "2026-11-29T13:37:18"
-commits = []
+completed_at = "2026-12-01T07:38:52"
+commits = ["721377110a87c21c0e5cf924d3025761bffd1af7"]

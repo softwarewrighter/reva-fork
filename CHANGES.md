@@ -13,6 +13,7 @@ version, `chore` bookkeeping (saga records, branch syncs).
 
 ## 2026-12-01
 
+- 10:40 `chore` Step local-error-nul complete (saga record): `just check` green, 71 goldens pass with no NUL in any.
 - 09:30 `fix` No stray byte after an error (step local-error-nul, CoSy's ask 5): after `ERROR: unknown word: ... ...` and after `Caught: N`, reva.f's interpreter loop (`exception-reset`: `interp` under `catchme`, then `emit`) wrote whatever cell lay on the stack, a NUL or leftover data (the original Reva did too). The boot source drops that `emit` (`embedded.rs`, as for Linux `rename`; reva.f unchanged; docs/design.md 5.12). New golden `core-error-bytes` (the -e and typed paths, a NUL shown as @); 13 goldens rebased after review, each diff only the byte removed or a code address 8 bytes lower (the loop is shorter). `plan`: steps local-error-nul, local-dir-underflow and local-install-docs (installers on GitHub Releases, docs/INSTALL.md) inserted before local-examples-triage. Also the merge of #122 and the release: dev merged into main (6283a4b) and the live demo published from it (its reva.wasm 2026.1128.0, build 6283a4b).
 
 ## 2026-11-28
