@@ -1,0 +1,8 @@
+number = 84
+slug = "local-install-docs"
+status = "pending"
+description = "The user, 2026-11-29: distribute installers with gh, and docs/INSTALL.md (lin..."
+role = "production"
+context_files = []
+created_at = "2026-11-29T13:37:18"
+commits = []

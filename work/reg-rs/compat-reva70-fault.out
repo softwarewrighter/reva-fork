@@ -13,12 +13,12 @@ ui< shown 4 -1 -1 modeless
 ui< focus 2
 ui> click 2
 
-*** bad memory access: 4 byte(s) at 0x00000000 (in runs+0x2f, eip 0x00148e13) at tests/forth/compat-reva70-fault.f:12 after `gui-main-loop`
+*** bad memory access: 4 byte(s) at 0x00000000 (in runs+0x2f, eip 0x00148e0b) at tests/forth/compat-reva70-fault.f:12 after `gui-main-loop`
 stack (2): 4 0
 (caught: catch returns -9)
 ui> click 2
 
-*** bad memory access: 4 byte(s) at 0x00000000 (in runs+0x2f, eip 0x00148e13) at tests/forth/compat-reva70-fault.f:12 after `gui-main-loop`
+*** bad memory access: 4 byte(s) at 0x00000000 (in runs+0x2f, eip 0x00148e0b) at tests/forth/compat-reva70-fault.f:12 after `gui-main-loop`
 stack (2): 4 0
 (caught: catch returns -9)
 ui> click 3
