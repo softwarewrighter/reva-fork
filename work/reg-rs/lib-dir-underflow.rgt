@@ -1,0 +1,4 @@
+command = '''r=$(pwd) d=$(mktemp -d) && mkdir "$d/empty" && cd "$d" && $r/${REVA:-target/debug/reva} -e 'needs os/dir' -e 'variable n  : f 2drop 1 n +! ;  : c 0 n ! ; : .n n @ . cr ;' -e '" ." dir' -e '." went on" cr' -e ': t " ." dir ;  ' -e "' t catch . cr" -e "c ' f ' f \" empty\" dir .n" -e "c ' f ' f \" missing\" dir .n" -e '" ." rdir' -e '." done" cr' -e bye < /dev/null; s=$?; cd "$r"; rm -rf "$d"; exit $s'''
+timeout = 60
+exit_code = 0
+desc = "dir and rdir given too few arguments say stack underflow and throw -4 (CoSy's ask 11); dir of an empty folder (its . and ..) and of a missing one"

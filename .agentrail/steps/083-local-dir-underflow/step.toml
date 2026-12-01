@@ -1,6 +1,6 @@
 number = 83
 slug = "local-dir-underflow"
-status = "pending"
+status = "in-progress"
 description = """CoSy's ask 11: needs os/dir then " ." dir (dir takes xtfile xtdir a n) with t..."""
 role = "production"
 context_files = []

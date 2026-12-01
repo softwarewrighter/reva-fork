@@ -1,0 +1,15 @@
+
+ERROR: dir takes xtfile xtdir a n: stack underflow
+
+Caught: -4 
+went on
+
+ERROR: dir takes xtfile xtdir a n: stack underflow
+-4 
+2 
+0 
+
+ERROR: rdir takes xtfile xtdir a n: stack underflow
+
+Caught: -4 
+done
