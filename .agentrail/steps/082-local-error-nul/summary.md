@@ -1,0 +1,1 @@
+Stray byte after errors (CoSy ask 5) fixed: reva.f's exception-reset emitted the leftover stack cell after interp returned or a throw was reported; the boot source drops that emit (embedded.rs EXCEPTION_RESET_WORD, like RENAME_WORD), unit test and new golden core-error-bytes; 13 goldens rebased after review (only the byte removed, or code addresses 8 lower); just check green.

@@ -19,12 +19,12 @@ ui< shown 7 -1 -1 modeless
 ui< focus 4
 ui> click 4
 
-*** bad memory access: 4 byte(s) at 0xffffffff (in bad+0x3b <- context?? <- context?? <-  <- 2! <- |||, eip 0x001490b7) at tests/forth/iup-callback-fault.f:10 after `d`
+*** bad memory access: 4 byte(s) at 0xffffffff (in bad+0x3b <- context?? <- context?? <-  <- 2! <- |||, eip 0x001490af) at tests/forth/iup-callback-fault.f:10 after `d`
 (the dialog goes on: the callback is taken as returning IUP_DEFAULT)
 ui> click 5
 ui> click 4
 
-*** bad memory access: 4 byte(s) at 0xffffffff (in bad+0x3b <- context?? <- context?? <-  <- 2! <- |||, eip 0x001490b7) at tests/forth/iup-callback-fault.f:10 after `d`
+*** bad memory access: 4 byte(s) at 0xffffffff (in bad+0x3b <- context?? <- context?? <-  <- 2! <- |||, eip 0x001490af) at tests/forth/iup-callback-fault.f:10 after `d`
 (the dialog goes on: the callback is taken as returning IUP_DEFAULT)
 ui> click 5
 ui> close 7
