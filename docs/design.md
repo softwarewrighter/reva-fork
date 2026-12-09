@@ -528,6 +528,11 @@ reports no FAILs, and the gate requires that.
     the original wrote it too). The boot source drops the `emit`
     (`embedded.rs`, `EXCEPTION_RESET_WORD`); code compiled after it sits
     8 bytes lower than before.
+13. `dir` and `rdir` (lib/os/dir) given fewer than their four cells
+    (`xtfile xtdir a n`) say `ERROR: dir takes xtfile xtdir a n: stack
+    underflow` and throw -4, Forth's stack underflow (CoSy's ask 11).
+    Reva took the missing cells from under the stack as xts and ran them,
+    a fault at address 0 or deep in another word.
 
 ## 6. The road to native speed
 
