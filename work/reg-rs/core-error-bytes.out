@@ -1,0 +1,10 @@
+
+ERROR: unknown word:  foo
+...
+Caught: -4 
+after
+
+ERROR: unknown word:  foo
+...
+Caught: -4 
+typed
