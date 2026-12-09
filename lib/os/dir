@@ -131,11 +131,18 @@ exit~
 [THEN]
 
 ~priv
-variable (xf) 
+variable (xf)
 variable (xd)
+| reva-fork: dir and rdir given fewer than their four cells took cells from
+| under the stack as xts and ran them (a fault at 0); say so instead, and
+| throw -4, Forth's stack underflow, which catch sees
+: (dir-args) ( xtfile xtdir a n name n' -- xtfile xtdir a n )
+	depth 6 <if " takes xtfile xtdir a n: stack underflow" 2swap ERROR -4 throw then
+	2drop ;
 exit~
 
 : dir ( xtfile xtdir a n -- )
+	" dir" (dir-args)
 	2swap (xd) ! (xf) !
 	| fall-through...
 : (dir) ( a n -- )
@@ -178,6 +185,7 @@ exit~
 	(rdir) count ((dir)) place
 	;
 : rdir ( xtfile xtdir a n -- )
+	" rdir" (dir-args)
 	unixslash
 	(rdir) place ((xd)) ! (xf) !
 	literal (xd) !

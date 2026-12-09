@@ -11,9 +11,22 @@ Categories: `feat` new capability, `fix` a bug or wrong behavior,
 decision recorded, `plan` saga planning and reordering, `release` a
 version, `chore` bookkeeping (saga records, branch syncs).
 
+## 2026-12-09
+
+- 11:18 `plan` dev merged into the installer plan (#125), whose saga conflicted with #123's: that PR had planned local-install-docs (the user, 2026-11-29: a release workflow and docs/INSTALL.md) as step 84. dev's saga kept as it is, then by agentrail: local-release-workflow inserted as 84, local-install-docs (85) given this plan's prompt with the earlier one's asks merged (docs/INSTALL.md linked from the README, `gh release download`, macOS's Open from the context menu, how a package does the same; confirm before the first tag; no .rpm, the user 2026-12-08; the reva CLI per OS left for later), local-arch-pkgbuild inserted as 86. local-examples-triage is 87, still in progress.
+- 11:16 `chore` Merge #124 (step local-dir-underflow) into dev.
+- 11:16 `chore` Merge #123 (step local-error-nul) into dev.
+
 ## 2026-12-08
 
 - 19:01 `plan` Distributing and documenting reva-fork's installers (the user; plain Reva only, CoSy ships from its own repository), ahead of local-examples-triage (now 85, still in progress): new steps local-release-workflow (82: GitHub pre-releases from a version tag with the .dmg, .deb built on ubuntu-22.04 for Debian 12 and Ubuntu 22.04, setup.exe, SHA256SUMS and the check scripts; .rpm left out, untested), local-install-docs (83: docs/install.md for users, a test plan for the user's Windows contractor, an issue form for reports) and local-arch-pkgbuild (84: an Arch PKGBUILD from the .deb, since `dpkg -i` on Arch does not resolve Debian dependencies). Also the CHANGES line for the #122 merge.
+
+## 2026-12-01
+
+- 11:50 `chore` Step local-dir-underflow complete (saga record): `just check` green, 72 goldens.
+- 11:20 `fix` `dir` and `rdir` given too few arguments say so (step local-dir-underflow, CoSy's ask 11): with fewer than their four cells (`xtfile xtdir a n`), lib/os/dir took the missing ones from under the stack as xts and ran them (a bad memory access at 0, or a fault deep in another word); now `ERROR: dir takes xtfile xtdir a n: stack underflow` and `-4 throw`, which `catch` sees. New golden `lib-dir-underflow`: too few arguments, alone and under `catch`, an empty folder (its . and ..) and a missing one. docs/design.md 5.13.
+- 10:40 `chore` Step local-error-nul complete (saga record): `just check` green, 71 goldens pass with no NUL in any.
+- 09:30 `fix` No stray byte after an error (step local-error-nul, CoSy's ask 5): after `ERROR: unknown word: ... ...` and after `Caught: N`, reva.f's interpreter loop (`exception-reset`: `interp` under `catchme`, then `emit`) wrote whatever cell lay on the stack, a NUL or leftover data (the original Reva did too). The boot source drops that `emit` (`embedded.rs`, as for Linux `rename`; reva.f unchanged; docs/design.md 5.12). New golden `core-error-bytes` (the -e and typed paths, a NUL shown as @); 13 goldens rebased after review, each diff only the byte removed or a code address 8 bytes lower (the loop is shorter). `plan`: steps local-error-nul, local-dir-underflow and local-install-docs (installers on GitHub Releases, docs/INSTALL.md) inserted before local-examples-triage. Also the merge of #122 and the release: dev merged into main (6283a4b) and the live demo published from it (its reva.wasm 2026.1128.0, build 6283a4b).
 
 ## 2026-11-28
 
