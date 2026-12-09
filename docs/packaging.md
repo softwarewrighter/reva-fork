@@ -412,9 +412,10 @@ The workflow refuses a tag that is not `v` + `VERSION`. Then:
    The notes say how to install on each system.
 
 The user makes it a full release once testers report (GitHub: Edit,
-clear "Set as a pre-release"). Run by hand (Actions, release, Run
-workflow), or by a PR that changes a file it uses, the workflow builds
-and checks everything but publishes nothing.
+clear "Set as a pre-release"). Pushed to a `feat/` branch or in a PR
+that changes a file it uses, or run by hand (Actions, release, Run
+workflow), the workflow builds and checks everything but publishes
+nothing.
 
 Plain Reva's checks: `check-installed.sh` and `.ps1` see no `package:`
 line in `--about`, skip the package's checks, and keep the files under
