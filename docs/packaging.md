@@ -95,6 +95,9 @@ The same tree as one local binary per OS: [serve.md](serve.md)
 
 ## 4. Desktop installers (Tauri 2)
 
+This section is how they are made. How users install them, and what
+testers check: [INSTALL.md](INSTALL.md), [installer-test-plan.md](installer-test-plan.md).
+
 ```bash
 cargo install tauri-cli --version "^2" --locked     # once, ~8 min
 components/desktop/build.sh --bundle                           # plain Reva's installers in target/release/bundle/
