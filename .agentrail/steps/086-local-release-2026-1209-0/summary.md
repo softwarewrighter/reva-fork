@@ -1,0 +1,1 @@
+Release 2026.1209.0: VERSION and the CHANGES release line (#123-#127). just check green at 4ef555a, release-check ok for every deliverable (CLI, web VM, reva-serve and its page, desktop app with its page and VM). Left after the PR merges: dev into main (the user), just publish, and, confirmed with the user, the tag v2026.1209.0 that publishes the installers' pre-release.

@@ -13,6 +13,7 @@ version, `chore` bookkeeping (saga records, branch syncs).
 
 ## 2026-12-09
 
+- 12:14 `chore` Step local-release-2026-1209-0 complete (saga record): `just check` green at 4ef555a, release-check ok for every deliverable.
 - 12:04 `release` 2026.1209.0, at the user's request: today's first merge to main, and the first whose installers are published (a GitHub pre-release from the tag v2026.1209.0). Since 2026.1128.0: no stray byte after an error (#123, CoSy's ask 5); `dir` and `rdir` given too few arguments say so (#124, CoSy's ask 11); the installer plan (#125); releases of plain Reva's installers, built, installed and checked on each system, Linux on Ubuntu 24.04+ and Debian 13+ (#126); docs/INSTALL.md and the installer test plan (#127). `plan`: step local-release-2026-1209-0 inserted before local-arch-pkgbuild. Checked before the PR, built through the recipes at the release commit (just release-check): reva --version; the web page's VM (banner, footer); reva-serve --version and the page inside it; the desktop app (reva-desktop --about: its version, page and VM).
 - 12:04 `chore` Merge #127 (step local-install-docs) into dev.
 - 11:45 `chore` Step local-install-docs complete (saga record): `just check` green, 72 goldens.

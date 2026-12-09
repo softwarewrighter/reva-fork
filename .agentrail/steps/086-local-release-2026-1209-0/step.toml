@@ -1,8 +1,9 @@
 number = 86
 slug = "local-release-2026-1209-0"
-status = "in-progress"
+status = "completed"
 description = "Release 2026.1209.0 (the user, 2026-12-09, after the installer docs merged): ..."
 role = "production"
 context_files = []
 created_at = "2026-12-09T12:04:19"
-commits = []
+completed_at = "2026-12-09T12:14:25"
+commits = ["4ef555a18ba167b3023ba2e03e72d4c08cf51876"]
