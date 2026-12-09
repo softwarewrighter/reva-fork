@@ -11,8 +11,13 @@ Categories: `feat` new capability, `fix` a bug or wrong behavior,
 decision recorded, `plan` saga planning and reordering, `release` a
 version, `chore` bookkeeping (saga records, branch syncs).
 
+## 2026-12-08
+
+- 19:01 `plan` Distributing and documenting reva-fork's installers (the user; plain Reva only, CoSy ships from its own repository), ahead of local-examples-triage (now 85, still in progress): new steps local-release-workflow (82: GitHub pre-releases from a version tag with the .dmg, .deb built on ubuntu-22.04 for Debian 12 and Ubuntu 22.04, setup.exe, SHA256SUMS and the check scripts; .rpm left out, untested), local-install-docs (83: docs/install.md for users, a test plan for the user's Windows contractor, an issue form for reports) and local-arch-pkgbuild (84: an Arch PKGBUILD from the .deb, since `dpkg -i` on Arch does not resolve Debian dependencies). Also the CHANGES line for the #122 merge.
+
 ## 2026-11-28
 
+- 13:47 `chore` Merge #122 (step local-release-2026-1128-0) into dev.
 - 13:05 `chore` Step local-release-2026-1128-0 complete (saga record): `just check` green at 3c19679, release-check ok for every deliverable.
 - 12:45 `release` 2026.1128.0, at the user's request: today's first merge to main. Since 2026.1121.0: plan for desktop installers and Windows testing (#117); CI on Linux, macOS and Windows, SQLite linked, not compiled (#118); desktop installers for a package, macOS .dmg/.app and Linux .deb/.rpm, `just installer` (#119); Windows required in CI, every golden passing there, a Windows setup.exe installer checked (#120); the installers tested through a user's life on all three systems, install, check, upgrade, uninstall (#121, CoSy's asks 26 and 28). `plan`: step local-release-2026-1128-0 inserted before local-examples-triage. Checked before the PR, built through the recipes at the release commit (just release-check): reva --version; the web page's VM (banner, footer); reva-serve --version and the page inside it; the desktop app (reva-desktop --about: its version, page and VM).
 
