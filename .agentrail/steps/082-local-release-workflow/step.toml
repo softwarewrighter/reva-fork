@@ -1,6 +1,6 @@
 number = 82
 slug = "local-release-workflow"
-status = "pending"
+status = "in-progress"
 description = "Feature (the user, 2026-12-08): distribute reva-fork's own installers (plain ..."
 role = "production"
 context_files = []
