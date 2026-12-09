@@ -2,11 +2,13 @@
 
 How to hand Reva to someone else: the `reva` binary, the static web page,
 and the desktop app's installers, with the license notices each must carry.
-Then Windows 10 and later: how to build for it, and a test plan. The
-repository has no CI, so everything here runs by hand; a proposed workflow
-is at the end.
+Then Windows 10 and later: how to build for it, and a test plan. CI
+(`.github/workflows/ci.yml`) runs the gate and the installers on Linux,
+macOS and Windows; a release's installers are built and published by
+`.github/workflows/release.yml` (section 6).
 
-What was checked, and where (2026-10-25, Linux x86-64 cloud machine):
+What was first checked, and where, before CI (2026-10-25, Linux x86-64
+cloud machine):
 
 | Thing | Checked |
 |---|---|
@@ -373,23 +375,60 @@ Desktop (`-setup.exe` and `.msi` on the clean VMs):
    `%USERPROFILE%\Reva` is kept.
 7. With signing set up: no SmartScreen "unknown publisher" warning.
 
-## 6. Proposed CI (not added)
+## 6. CI and releases
 
-One GitHub Actions workflow, `release.yml`, on pull requests to `dev` and
-`main` and on tags `v*`:
+**CI** (`.github/workflows/ci.yml`, since step local-ci) runs on pushes
+and PRs, on Linux, macOS and Windows: the gate (`scripts/check.sh`), the
+desktop smoke test, and the demo package's installers through a user's
+life (`scripts/installer-lifecycle.sh`, section 4).
 
-- **test** (ubuntu, macos, windows): `cargo test --release --workspace`,
-  `scripts/doc-check.sh docs/*.md`, the reg-rs goldens and
-  `license-check.sh` (with `reg-rs`, `sed-rs` and `cargo-deny` from
-  `cargo install`).
-- **cli** (matrix of the targets in section 2): build, then tar or zip
-  with the license files.
-- **web**: `build-web.sh`, then the zip from section 3.
-- **desktop** (ubuntu with `libwebkit2gtk-4.1-dev`, macos, windows):
-  `components/desktop/build.sh --bundle`, then `components/desktop/smoke.sh` (under `xvfb-run` on
-  Linux). Upload the installers.
-- **on a tag**: attach everything to a GitHub release. Signing secrets
-  (Apple and Authenticode) are added when certificates exist.
+**Releases** (`.github/workflows/release.yml`, step
+local-release-workflow) publish reva-fork's own installers, plain Reva,
+as a GitHub pre-release. A package's installers (CoSy's) are released from
+its own repository. After `main` is updated from `dev` (the release order
+in CLAUDE.md), push the tag `v` + `VERSION` on main's merge commit:
 
-This would also give the repository the CI it lacks: every gate in the
-README's Branches section, run on all three systems on every PR.
+```bash
+git tag "v$(cat VERSION)" origin/main && git push origin "v$(cat VERSION)"
+```
+
+The workflow refuses a tag that is not `v` + `VERSION`. Then:
+
+1. **build**, on each OS (`scripts/release-installers.sh`): plain Reva's
+   installer is built, installed as a user does, checked
+   (`tests/check-installed.sh`; on Windows `check-installed.ps1` too)
+   and uninstalled. It makes a universal `.dmg` on macOS, a `.deb` on
+   Linux and a per-user `setup.exe` on Windows. The `.rpm` is not
+   published: no one tests it (the user, 2026-12-08).
+2. **Linux: Ubuntu 24.04 and later, Debian 13 and later** (the user,
+   2026-12-08). The `.deb` uses the system's SQLite, and rusqlite 0.41
+   needs SQLite 3.45 or later: Ubuntu 22.04 (3.37) and Debian 12 (3.40)
+   are too old (on 22.04 the build itself fails, `sqlite3_error_offset`
+   missing). The build runs on `ubuntu-24.04`, pinned rather than
+   `ubuntu-latest`, so a newer runner cannot raise the floor unnoticed,
+   and fails if the app needs a glibc newer than 2.39 (24.04's).
+3. **linux-distros**: the `.deb` is installed with apt, checked and
+   removed in `debian:13` and `ubuntu:24.04` containers.
+4. **publish** (only for a tag): a pre-release named `Reva VERSION` with
+   the three installers, `SHA256SUMS`, and `check-installed.sh` and
+   `.ps1`, so a tester can check an installed app without a checkout.
+   The notes say how to install on each system.
+
+The user makes it a full release once testers report (GitHub: Edit,
+clear "Set as a pre-release"). Pushed to a `feat/` branch or in a PR
+that changes a file it uses, or run by hand (Actions, release, Run
+workflow), the workflow builds and checks everything but publishes
+nothing.
+
+Plain Reva's checks: `check-installed.sh` and `.ps1` see no `package:`
+line in `--about`, skip the package's checks, and keep the files under
+a throwaway `--root` in place of `~/Reva`. Downloaded alone, they need
+the version as an argument:
+
+```bash
+bash check-installed.sh /usr/bin/reva-desktop "" 2026.1208.0
+bash check-installed.sh /Applications/Reva.app/Contents/MacOS/reva-desktop "" 2026.1208.0
+```
+
+Signing (Apple, Authenticode) is added when certificates exist; until
+then the first start asks once (section 4).

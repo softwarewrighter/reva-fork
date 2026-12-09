@@ -1,0 +1,187 @@
+# A release's installers: plain Reva for macOS (.dmg), Linux (.deb) and
+# Windows (setup.exe), each built, installed, checked and uninstalled on its
+# OS (scripts/release-installers.sh), the .deb also installed and checked on
+# Debian 13 and Ubuntu 24.04, then published as a GitHub
+# pre-release with SHA256SUMS and the check scripts (docs/packaging.md,
+# "Releases").  The user promotes it to a release once testers report.
+#
+# Started by pushing the tag vVERSION (VERSION's text) on main's merge
+# commit; pushed to a feat/ branch or in a PR that changes the files
+# below, or run by hand, it builds and checks but publishes nothing.
+name: release
+
+on:
+  push:
+    tags: ["v*"]
+    # a trial, publishing nothing: a feature branch changing what makes a
+    # release (the paths below), by hand, or a PR changing it
+    branches: ["feat/**"]
+    paths: &release-files
+      - .github/workflows/release.yml
+      - scripts/release-installers.sh
+      - scripts/make-installer.sh
+      - scripts/installer-config.mjs
+      - tests/check-installed.sh
+      - tests/check-installed.ps1
+      - components/desktop/crates/reva-desktop/tauri.conf.json
+  workflow_dispatch:
+  pull_request:
+    branches: [dev, main]
+    paths: *release-files
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: never
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: The tag is vVERSION
+        id: v
+        run: |
+          v=$(tr -d ' \r\n' < VERSION)
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+          if [[ "$GITHUB_REF_TYPE" == tag && "$GITHUB_REF_NAME" != "v$v" ]]; then
+            echo "::error::tag $GITHUB_REF_NAME is not v$v (VERSION)"
+            exit 1
+          fi
+
+  build:
+    name: build (${{ matrix.os }})
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        # Linux on 24.04, pinned: the oldest with the SQLite rusqlite needs
+        # (3.45; the user, 2026-12-08: Ubuntu 24.04+, Debian 13+)
+        os: [ubuntu-24.04, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Rust (stable, wasm32)
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Linux packages (WebKitGTK 4.1, Xvfb for the checks)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev libgtk-3-dev librsvg2-dev \
+            libsoup-3.0-dev libjavascriptcoregtk-4.1-dev libsqlite3-dev xvfb xauth
+
+      - name: The wasm-bindgen version components/ui-web pins
+        id: pins
+        run: |
+          v=$(awk -F'"' '/^wasm-bindgen = /{print $2}' components/ui-web/crates/reva-ui-web/Cargo.toml | tr -d '=')
+          echo "wasm_bindgen=$v" >> "$GITHUB_OUTPUT"
+
+      - name: wasm-bindgen
+        uses: taiki-e/install-action@v2
+        with:
+          tool: wasm-bindgen@${{ steps.pins.outputs.wasm_bindgen }}
+
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: ". -> target"
+          key: release
+
+      - name: SQLite (Windows, the official sqlite3.dll; scripts/sqlite-dll.sh)
+        if: runner.os == 'Windows'
+        run: |
+          scripts/sqlite-dll.sh x64
+          echo "SQLITE3_LIB_DIR=$(cygpath -w "$PWD/target/sqlite")" >> "$GITHUB_ENV"
+
+      - name: tauri-cli
+        run: cargo install tauri-cli --version '^2' --locked
+
+      - name: Build, install, check and uninstall (scripts/release-installers.sh)
+        run: scripts/release-installers.sh target/release-installers
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release-${{ runner.os }}
+          path: target/release-installers/*
+          if-no-files-found: error
+
+  # the .deb as users get it, on the systems it promises
+  linux-distros:
+    name: deb on ${{ matrix.image }}
+    needs: [version, build]
+    strategy:
+      fail-fast: false
+      matrix:
+        image: ["debian:13", "ubuntu:24.04"]
+    runs-on: ubuntu-latest
+    container: ${{ matrix.image }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: release-Linux
+          path: dist
+      - name: apt install, then tests/check-installed.sh
+        run: |
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y ./dist/*.deb xvfb xauth
+          pkg=$(dpkg-deb -f dist/*.deb Package)
+          app=$(dpkg -L "$pkg" | grep '^/usr/bin/' | head -1)
+          bash tests/check-installed.sh "$app" "" "${{ needs.version.outputs.version }}"
+          apt-get remove -y "$pkg"
+          test ! -e "$app"
+
+  publish:
+    needs: [version, build, linux-distros]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: release-*
+          path: dist
+          merge-multiple: true
+      - name: SHA256SUMS, the check scripts, the pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ needs.version.outputs.version }}
+        run: |
+          cp tests/check-installed.sh tests/check-installed.ps1 dist/
+          (cd dist && sha256sum -- * > SHA256SUMS)
+          repo="https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME"
+          cat > notes.md <<EOF
+          Reva (reva-fork) $V: the desktop app, unsigned. A pre-release until testers report.
+
+          | system | file | install |
+          |---|---|---|
+          | Windows 10, 11 (x64) | \`Reva_${V}_x86_64-setup.exe\` | run it (per user, no admin rights); SmartScreen: More info, Run anyway |
+          | macOS (Apple Silicon, Intel) | \`Reva_${V}_universal.dmg\` | open it, drag Reva to Applications; first start: System Settings, Privacy & Security, Open Anyway |
+          | Ubuntu 24.04+, Debian 13+, Pop!_OS 24.04 (x64) | \`Reva_${V}_x86_64.deb\` | \`sudo apt install ./Reva_${V}_x86_64.deb\` |
+
+          Your files are kept in the Reva folder in your home folder; uninstalling leaves it.
+          Check a download: \`sha256sum -c SHA256SUMS --ignore-missing\`.
+          Check an installed app: \`bash check-installed.sh /usr/bin/reva-desktop "" $V\`, or on Windows
+          \`powershell -ExecutionPolicy Bypass -File check-installed.ps1 -App "\$env:LOCALAPPDATA\\Reva\\reva-desktop.exe" -RevaVersion $V\`.
+
+          More: [packaging]($repo/docs/packaging.md), [changes]($repo/CHANGES.md).
+          EOF
+          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --prerelease \
+            --title "Reva $V" --notes-file notes.md
