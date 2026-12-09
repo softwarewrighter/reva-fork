@@ -400,12 +400,15 @@ The workflow refuses a tag that is not `v` + `VERSION`. Then:
    and uninstalled. It makes a universal `.dmg` on macOS, a `.deb` on
    Linux and a per-user `setup.exe` on Windows. The `.rpm` is not
    published: no one tests it (the user, 2026-12-08).
-2. **The Linux build runs on Ubuntu 22.04**, not `ubuntu-latest`, and
-   fails if the app needs a glibc newer than 2.36 (Debian 12's). A
-   binary built on 24.04 needs glibc 2.38 or later and would not start
-   on Debian 12 or Ubuntu 22.04.
+2. **Linux: Ubuntu 24.04 and later, Debian 13 and later** (the user,
+   2026-12-08). The `.deb` uses the system's SQLite, and rusqlite 0.41
+   needs SQLite 3.45 or later: Ubuntu 22.04 (3.37) and Debian 12 (3.40)
+   are too old (on 22.04 the build itself fails, `sqlite3_error_offset`
+   missing). The build runs on `ubuntu-24.04`, pinned rather than
+   `ubuntu-latest`, so a newer runner cannot raise the floor unnoticed,
+   and fails if the app needs a glibc newer than 2.39 (24.04's).
 3. **linux-distros**: the `.deb` is installed with apt, checked and
-   removed in `debian:12`, `ubuntu:22.04` and `ubuntu:24.04` containers.
+   removed in `debian:13` and `ubuntu:24.04` containers.
 4. **publish** (only for a tag): a pre-release named `Reva VERSION` with
    the three installers, `SHA256SUMS`, and `check-installed.sh` and
    `.ps1`, so a tester can check an installed app without a checkout.

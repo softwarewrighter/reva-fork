@@ -1,7 +1,7 @@
 # A release's installers: plain Reva for macOS (.dmg), Linux (.deb) and
 # Windows (setup.exe), each built, installed, checked and uninstalled on its
 # OS (scripts/release-installers.sh), the .deb also installed and checked on
-# Debian 12, Ubuntu 22.04 and Ubuntu 24.04, then published as a GitHub
+# Debian 13 and Ubuntu 24.04, then published as a GitHub
 # pre-release with SHA256SUMS and the check scripts (docs/packaging.md,
 # "Releases").  The user promotes it to a release once testers report.
 #
@@ -58,8 +58,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # Linux on 22.04: its glibc (2.35) lets the .deb run on Debian 12 too
-        os: [ubuntu-22.04, macos-latest, windows-latest]
+        # Linux on 24.04, pinned: the oldest with the SQLite rusqlite needs
+        # (3.45; the user, 2026-12-08: Ubuntu 24.04+, Debian 13+)
+        os: [ubuntu-24.04, macos-latest, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     defaults:
@@ -127,7 +128,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        image: ["debian:12", "ubuntu:22.04", "ubuntu:24.04"]
+        image: ["debian:13", "ubuntu:24.04"]
     runs-on: ubuntu-latest
     container: ${{ matrix.image }}
     steps:
@@ -173,7 +174,7 @@ jobs:
           |---|---|---|
           | Windows 10, 11 (x64) | \`Reva_${V}_x86_64-setup.exe\` | run it (per user, no admin rights); SmartScreen: More info, Run anyway |
           | macOS (Apple Silicon, Intel) | \`Reva_${V}_universal.dmg\` | open it, drag Reva to Applications; first start: System Settings, Privacy & Security, Open Anyway |
-          | Debian 12+, Ubuntu 22.04+ (x64) | \`Reva_${V}_x86_64.deb\` | \`sudo apt install ./Reva_${V}_x86_64.deb\` |
+          | Ubuntu 24.04+, Debian 13+, Pop!_OS 24.04 (x64) | \`Reva_${V}_x86_64.deb\` | \`sudo apt install ./Reva_${V}_x86_64.deb\` |
 
           Your files are kept in the Reva folder in your home folder; uninstalling leaves it.
           Check a download: \`sha256sum -c SHA256SUMS --ignore-missing\`.
