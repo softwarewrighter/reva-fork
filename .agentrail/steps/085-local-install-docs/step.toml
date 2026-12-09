@@ -1,6 +1,6 @@
 number = 85
 slug = "local-install-docs"
-status = "pending"
+status = "in-progress"
 description = "Docs (the user, 2026-12-08): installer documentation for users and testers, f..."
 role = "production"
 context_files = []

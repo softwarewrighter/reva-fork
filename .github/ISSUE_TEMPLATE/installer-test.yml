@@ -1,0 +1,103 @@
+# The report of docs/installer-test-plan.md, as an issue form (it shows
+# once issues are turned on for the repository).
+name: Installer test
+description: Report a test of a release's installer (docs/installer-test-plan.md)
+title: "Installer test: VERSION on SYSTEM"
+body:
+  - type: markdown
+    attributes:
+      value: |
+        The steps are in [the installer test plan](https://github.com/softwarewrighter/reva-fork/blob/dev/docs/installer-test-plan.md).
+        For each step: Pass, Fail (say what you saw below) or Not run.
+  - type: input
+    id: release
+    attributes:
+      label: Release tested
+      placeholder: "2026.1128.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: os
+    attributes:
+      label: System
+      options: [Windows 11, Windows 10, Ubuntu, Debian, Pop!_OS, Arch Linux, macOS, Other]
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: System version, machine
+      description: "Edition and version; real or virtual; x64 or Apple Silicon"
+      placeholder: "Windows 11 Pro 24H2, virtual, x64"
+    validations:
+      required: true
+  - type: input
+    id: browser
+    attributes:
+      label: Downloaded with
+      placeholder: "Edge / Chrome / Safari / gh"
+  - type: dropdown
+    id: s1
+    attributes: {label: "1 download", options: [Pass, Fail, Not run]}
+    validations: {required: true}
+  - type: dropdown
+    id: s2
+    attributes: {label: "2 checksum", options: [Pass, Fail, Not run]}
+    validations: {required: true}
+  - type: dropdown
+    id: s3
+    attributes: {label: "3 warning on first run (SmartScreen, Gatekeeper; Linux: Not run)", options: [Pass, Fail, Not run]}
+    validations: {required: true}
+  - type: dropdown
+    id: s4
+    attributes: {label: "4 install", options: [Pass, Fail, Not run]}
+    validations: {required: true}
+  - type: dropdown
+    id: webview2
+    attributes: {label: "Windows: did the installer download WebView2?", options: ["Yes", "No", "Don't know", Not Windows]}
+  - type: dropdown
+    id: s5
+    attributes: {label: "5 starts from the menu", options: [Pass, Fail, Not run]}
+    validations: {required: true}
+  - type: dropdown
+    id: s6
+    attributes: {label: "6 1 2 + . prints 3", options: [Pass, Fail, Not run]}
+    validations: {required: true}
+  - type: dropdown
+    id: s7
+    attributes: {label: "7 turtle window", options: [Pass, Fail, Not run]}
+    validations: {required: true}
+  - type: dropdown
+    id: s8
+    attributes: {label: "8 reads mine.txt", options: [Pass, Fail, Not run]}
+    validations: {required: true}
+  - type: dropdown
+    id: s9
+    attributes: {label: "9 bye closes the window", options: [Pass, Fail, Not run]}
+    validations: {required: true}
+  - type: dropdown
+    id: s10
+    attributes: {label: "10 check script", options: [Pass, Fail, Not run]}
+    validations: {required: true}
+  - type: dropdown
+    id: s11
+    attributes: {label: "11 upgrade keeps mine.txt", options: [Pass (newer release), Pass (reinstall), Fail, Not run]}
+    validations: {required: true}
+  - type: dropdown
+    id: s12
+    attributes: {label: "12 uninstall", options: [Pass, Fail, Not run]}
+    validations: {required: true}
+  - type: dropdown
+    id: s13
+    attributes: {label: "13 Reva folder kept", options: [Pass, Fail, Not run]}
+    validations: {required: true}
+  - type: textarea
+    id: notes
+    attributes:
+      label: What failed, and anything else you noticed
+      description: Screenshots can be pasted or dropped here.
+  - type: textarea
+    id: check
+    attributes:
+      label: Check script output (step 10)
+      render: text

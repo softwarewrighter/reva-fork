@@ -1,3 +1,4 @@
+docs/INSTALL.md: 1 sample(s) ok
 docs/README.md: 1 sample(s) ok
 docs/agentrail-asks.md: 0 sample(s) ok
 docs/code-metrics.md: 0 sample(s) ok
@@ -11,6 +12,7 @@ docs/future-features.md: 0 sample(s) ok
 docs/getting-started.md: 6 sample(s) ok
 docs/gotchas.md: 5 sample(s) ok
 docs/highlight.md: 1 sample(s) ok
+docs/installer-test-plan.md: 0 sample(s) ok
 docs/iup-plan.md: 0 sample(s) ok
 docs/iup.md: 0 sample(s) ok
 docs/licenses.md: 0 sample(s) ok
