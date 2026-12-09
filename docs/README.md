@@ -8,6 +8,8 @@ what has been carried over and what has not, yet).
 | Page | Covers |
 |---|---|
 | [A tour](tour.md) | **start here**: the four front ends (start, leave), finding words and libraries, `pp`, files and listing them (the browser's too), the notebook, graphics |
+| [Installing Reva](INSTALL.md) | the desktop app's installers from a release: which file, download and check it, install and first start on Windows, macOS and Linux, your files, upgrade, uninstall |
+| [Installer test plan](installer-test-plan.md) | for testers of a release: install, check, upgrade and remove it on each system, and the report |
 | [Getting started](getting-started.md) | building, the `reva` command, the browser build |
 | [Gotchas](gotchas.md) | pitfalls, old and new |
 | [Diagnostics](diagnostics.md) | where errors and faults happened, and the opt-in checks (`diagnose`): underflow at the word, `execute` of what is not code, what is compiled and by whom |

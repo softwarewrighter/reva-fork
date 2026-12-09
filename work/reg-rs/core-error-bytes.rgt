@@ -1,0 +1,4 @@
+command = '''{ ${REVA:-target/debug/reva} -e foo -e '-4 throw' -e '." after" cr' -e bye; printf 'foo\n-4 throw\n." typed" cr\nbye\n' | ${REVA:-target/debug/reva}; } | tr '\000' @'''
+timeout = 60
+exit_code = 0
+desc = "no stray byte after an unknown word or a caught throw (CoSy's ask 5): -e lines and typed lines; a NUL would show as @"

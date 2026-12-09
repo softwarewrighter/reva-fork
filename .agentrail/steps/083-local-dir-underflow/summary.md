@@ -1,0 +1,1 @@
+CoSy ask 11: dir and rdir (lib/os/dir) check their four arguments; too few: ERROR naming the word and its stack, -4 throw (catch sees -4) instead of running cells from under the stack as xts. Golden lib-dir-underflow (too few, under catch, empty and missing folder); docs/design.md 5.13; just check green.

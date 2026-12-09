@@ -1,0 +1,8 @@
+number = 87
+slug = "local-arch-pkgbuild"
+status = "pending"
+description = "Feature (the user, 2026-12-08): installing reva-fork on Arch Linux, which the..."
+role = "production"
+context_files = []
+created_at = "2026-12-09T11:18:29"
+commits = []

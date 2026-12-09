@@ -67,7 +67,9 @@ and docs/design.md 3.11.
 No SQLite is compiled from C (the user, 2026-11-22): rusqlite links a
 prebuilt one. macOS has SQLite in the system (`/usr/lib/libsqlite3.dylib`);
 Linux uses the distribution's (`libsqlite3-dev` to build, `libsqlite3-0`
-to run; the `.deb` depends on it). Windows uses the official
+to run; the `.deb` depends on `libsqlite3-0 (>= 3.45)`: rusqlite 0.41
+needs SQLite 3.45 or later, so Ubuntu 24.04 and Debian 13 are the oldest
+systems it runs on). Windows uses the official
 `sqlite3.dll` from sqlite.org: `scripts/sqlite-dll.sh` downloads it (the
 version and SHA3-256 are pinned in the script, 3.54.1 as in the browser),
 makes the import library `sqlite3.lib` from its `.def` with MSVC's
