@@ -1,9 +1,0 @@
-number = 82
-slug = "local-release-workflow"
-status = "completed"
-description = "Feature (the user, 2026-12-08): distribute reva-fork's own installers (plain ..."
-role = "production"
-context_files = []
-created_at = "2026-12-08T19:01:41"
-completed_at = "2026-12-08T23:51:29"
-commits = ["a52b8ecdb26f1c6efa7820684641fb0b9d865854"]

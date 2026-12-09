@@ -107,10 +107,23 @@ pub const RENAME_LINUX: &str = ": rename zt -rot zt 3 38 syscall ioerr ! ;";
 /// What replaces [`RENAME_LINUX`]: the same call with two arguments.
 pub const RENAME_WORD: &str = ": rename ( a1 n1 a2 n2 -- ) zt -rot zt 2 38 syscall ioerr ! ;";
 
+/// `reva.f`'s interpreter loop.  When `interp` returns (after an unknown
+/// word) or `catchme` has reported a throw, both leaving the stack as it
+/// was, its `emit` wrote whatever cell lay there: a stray byte after
+/// `ERROR: unknown word: ... ...` and `Caught: N`, 0 or leftover data
+/// (CoSy's ask 5; the original Reva wrote it too).
+pub const EXCEPTION_RESET_REVA: &str =
+    ": exception-reset reset p: [ ['] interp catchme emit exception-reset ;";
+
+/// What replaces [`EXCEPTION_RESET_REVA`]: the same loop without the `emit`.
+pub const EXCEPTION_RESET_WORD: &str =
+    ": exception-reset reset p: [ ['] interp catchme exception-reset ;";
+
 /// The boot source: `reva.f` up to [`BOOT_MARKER`] with [`AUTOLOAD`] and
 /// [`STRINGS_SAVE`] inserted before [`STRINGS_MARKER`], the fork's `.ver` after the
 /// [`VER_MARKER`] line, [`ERROR_WORD`] after the [`ERROR_MARKER`] line,
-/// [`RENAME_WORD`] in place of [`RENAME_LINUX`], then [`BOOT_TAIL`].
+/// [`RENAME_WORD`] in place of [`RENAME_LINUX`], [`EXCEPTION_RESET_WORD`] in
+/// place of [`EXCEPTION_RESET_REVA`], then [`BOOT_TAIL`].
 /// `STRINGS_SAVE` and `BOOT_TAIL`
 /// together stand in for "save an executable, then run it".
 pub fn boot_source() -> &'static str {
@@ -124,7 +137,8 @@ pub fn boot_source() -> &'static str {
             Some(j) => format!("{}{AUTOLOAD}{STRINGS_SAVE}{}", &head[..j], &head[j..]),
             None => head.to_string(),
         }
-        .replacen(RENAME_LINUX, RENAME_WORD, 1);
+        .replacen(RENAME_LINUX, RENAME_WORD, 1)
+        .replacen(EXCEPTION_RESET_REVA, EXCEPTION_RESET_WORD, 1);
         for (marker, text) in [
             (VER_MARKER, reva_version::version::VER_WORD),
             (ERROR_MARKER, ERROR_WORD),
