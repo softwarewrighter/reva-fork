@@ -71,17 +71,45 @@ the old one. Your files stay where they are.
 **Reva**, **Uninstall**. The Reva folder with your files stays; delete it
 yourself if you no longer want them.
 
-## Check the download (optional)
+## Is it safe?
 
-Each release has a `SHA256SUMS` file. Download it next to the installer
-and, in PowerShell in that folder:
+The installer is not signed yet, so Windows cannot name its publisher.
+Without building Reva from source, you can still check it three ways,
+from quickest to strongest:
 
-```text
-$f = "Reva_2026.1209.0_x86_64-setup.exe"
-(Get-FileHash $f).Hash -eq ((Select-String $f SHA256SUMS).Line -split " ")[0]
-```
+1. **It arrived intact.** Each release has a `SHA256SUMS` file.
+   Download it next to the installer and, in PowerShell in that folder:
 
-`True` means the file is the one the release built.
+   ```text
+   $f = "Reva_2026.1209.0_x86_64-setup.exe"
+   (Get-FileHash $f).Hash -eq ((Select-String $f SHA256SUMS).Line -split " ")[0]
+   ```
+
+   `True` means the file is the one the release published. (It does not
+   say who built it: whoever could change the release could change both.)
+2. **No known malware.** Upload the file to
+   [VirusTotal](https://www.virustotal.com), which scans it with about 70
+   antivirus engines. A new unsigned app may get a warning or two from
+   lesser-known engines; many engines flagging it is a reason to stop.
+3. **It was built from this repository's public source.** Releases after
+   2026.1209.0 carry *build provenance*: a signed record, kept by GitHub,
+   that GitHub Actions built this exact file from this repository at the
+   release's commit, not someone's own computer. With the
+   [GitHub CLI](https://cli.github.com) installed (`winget install GitHub.cli`):
+
+   ```text
+   gh attestation verify Reva_VERSION_x86_64-setup.exe --repo softwarewrighter/reva-fork
+   ```
+
+   It prints `Verification succeeded!` and the commit; the source at that
+   commit is on GitHub for anyone to read. (2026.1209.0 was built by
+   GitHub Actions too, in
+   [this run](https://github.com/softwarewrighter/reva-fork/actions/runs/48424872048),
+   but published before provenance was added, so it has no record to
+   check.)
+
+Signing, if it is added, would make Windows show the publisher and, in
+time, stop SmartScreen's warning.
 
 ## Check the installed app (testers)
 

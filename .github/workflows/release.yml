@@ -2,8 +2,11 @@
 # Windows (setup.exe), each built, installed, checked and uninstalled on its
 # OS (scripts/release-installers.sh), the .deb also installed and checked on
 # Debian 13 and Ubuntu 24.04, then published as a GitHub
-# pre-release with SHA256SUMS and the check scripts (docs/packaging.md,
-# "Releases").  The user promotes it to a release once testers report.
+# pre-release with SHA256SUMS, the check scripts and build provenance
+# (gh attestation verify; docs/packaging.md, "CI and releases").  The user
+# promotes it to a release once testers report.  What passed is published
+# even if a runner never came (the Windows installer is required); a
+# failed job re-run later adds its file to the release.
 #
 # Started by pushing the tag vVERSION (VERSION's text) on main's merge
 # commit; pushed to a feat/ branch or in a PR that changes the files
@@ -31,6 +34,9 @@ on:
 
 permissions:
   contents: write
+  # build provenance on a tag (actions/attest-build-provenance)
+  id-token: write
+  attestations: write
 
 env:
   CARGO_TERM_COLOR: never
@@ -121,10 +127,18 @@ jobs:
           path: target/release-installers/*
           if-no-files-found: error
 
+      - name: Build provenance (a tag only; gh attestation verify FILE --repo ...)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: target/release-installers/*
+
   # the .deb as users get it, on the systems it promises
   linux-distros:
     name: deb on ${{ matrix.image }}
     needs: [version, build]
+    # the Linux build may pass while another OS's did not
+    if: always() && needs.version.result == 'success'
     strategy:
       fail-fast: false
       matrix:
@@ -150,7 +164,9 @@ jobs:
 
   publish:
     needs: [version, build, linux-distros]
-    if: startsWith(github.ref, 'refs/tags/v')
+    # publish what passed: Windows is required, the .deb only when its
+    # distro checks passed, the .dmg when it was built
+    if: always() && startsWith(github.ref, 'refs/tags/v') && needs.version.result == 'success'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -163,25 +179,44 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           V: ${{ needs.version.outputs.version }}
+          DEB_CHECKED: ${{ needs.linux-distros.result }}
         run: |
+          mkdir -p dist
+          exe="Reva_${V}_x86_64-setup.exe" deb="Reva_${V}_x86_64.deb" dmg="Reva_${V}_universal.dmg"
+          if [[ ! -f "dist/$exe" ]]; then echo "::error::no $exe: nothing published"; exit 1; fi
+          if [[ "$DEB_CHECKED" != success ]]; then rm -f dist/*.deb; fi
           cp tests/check-installed.sh tests/check-installed.ps1 dist/
           (cd dist && sha256sum -- * > SHA256SUMS)
           repo="https://github.com/$GITHUB_REPOSITORY/blob/$GITHUB_REF_NAME"
-          cat > notes.md <<EOF
-          Reva (reva-fork) $V: the desktop app, unsigned. A pre-release until testers report.
-
-          | system | file | install |
-          |---|---|---|
-          | Windows 10, 11 (x64) | \`Reva_${V}_x86_64-setup.exe\` | run it (per user, no admin rights); SmartScreen: More info, Run anyway |
-          | macOS (Apple Silicon, Intel) | \`Reva_${V}_universal.dmg\` | open it, drag Reva to Applications; first start: System Settings, Privacy & Security, Open Anyway |
-          | Ubuntu 24.04+, Debian 13+, Pop!_OS 24.04 (x64) | \`Reva_${V}_x86_64.deb\` | \`sudo apt install ./Reva_${V}_x86_64.deb\` |
-
-          Your files are kept in the Reva folder in your home folder; uninstalling leaves it.
-          Check a download: \`sha256sum -c SHA256SUMS --ignore-missing\`.
-          Check an installed app: \`bash check-installed.sh /usr/bin/reva-desktop "" $V\`, or on Windows
-          \`powershell -ExecutionPolicy Bypass -File check-installed.ps1 -App "\$env:LOCALAPPDATA\\Reva\\reva-desktop.exe" -RevaVersion $V\`.
-
-          More: [packaging]($repo/docs/packaging.md), [changes]($repo/CHANGES.md).
-          EOF
-          gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --prerelease \
-            --title "Reva $V" --notes-file notes.md
+          {
+            echo "Reva (reva-fork) $V: the desktop app, unsigned. A pre-release until testers report."
+            echo
+            echo "| system | file | install |"
+            echo "|---|---|---|"
+            echo "| Windows 10, 11 (x64) | \`$exe\` | run it (per user, no admin rights); SmartScreen: More info, Run anyway ([Reva on Windows]($repo/docs/windows-install.md)) |"
+            if [[ -f "dist/$dmg" ]]; then
+              echo "| macOS (Apple Silicon, Intel) | \`$dmg\` | open it, drag Reva to Applications; first start: System Settings, Privacy & Security, Open Anyway |"
+            fi
+            if [[ -f "dist/$deb" ]]; then
+              echo "| Ubuntu 24.04+, Debian 13+, Pop!_OS 24.04 (x64) | \`$deb\` | \`sudo apt install ./$deb\` |"
+            fi
+            echo
+            echo "Your files are kept in the Reva folder in your home folder; uninstalling leaves it."
+            echo
+            echo "**Check a download.** \`sha256sum -c SHA256SUMS --ignore-missing\` shows it arrived intact."
+            echo "\`gh attestation verify FILE --repo $GITHUB_REPOSITORY\` shows GitHub Actions built it from this repository's source, at this tag."
+            echo
+            echo "**Check an installed app.** \`bash check-installed.sh /usr/bin/reva-desktop \"\" $V\`, or on Windows"
+            echo "\`powershell -ExecutionPolicy Bypass -File check-installed.ps1 -App \"\$env:LOCALAPPDATA\\Reva\\reva-desktop.exe\" -RevaVersion $V\`."
+            echo "Testers: [the installer test plan]($repo/docs/installer-test-plan.md)."
+            echo
+            echo "More: [install]($repo/docs/INSTALL.md), [packaging]($repo/docs/packaging.md), [changes]($repo/CHANGES.md)."
+          } > notes.md
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            # a re-run of a job that failed: add its files
+            gh release upload "$GITHUB_REF_NAME" dist/* --clobber
+            gh release edit "$GITHUB_REF_NAME" --notes-file notes.md
+          else
+            gh release create "$GITHUB_REF_NAME" dist/* --verify-tag --prerelease \
+              --title "Reva $V" --notes-file notes.md
+          fi

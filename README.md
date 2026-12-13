@@ -15,7 +15,8 @@ Ctrl-E, Cmd-Enter or F6; F1 lists the keys).
 **[Install on Windows](docs/windows-install.md)**: one download, no git,
 Rust or administrator rights
 ([Reva_2026.1209.0_x86_64-setup.exe](https://github.com/softwarewrighter/reva-fork/releases/download/v2026.1209.0/Reva_2026.1209.0_x86_64-setup.exe),
-a pre-release).
+a pre-release). [Is it safe?](docs/windows-install.md#is-it-safe) says
+how to check the file without building Reva.
 
 [![The live demo after `needs turtle/fractals 12 tree-demo`: the REPL on the left, the fractal tree in the graphics pane on the right](images/live-demo.png)](https://softwarewrighter.github.io/reva-fork/?eval=needs%20turtle/fractals&eval=12%20tree-demo)
 
