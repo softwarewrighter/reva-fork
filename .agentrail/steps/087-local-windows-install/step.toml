@@ -1,0 +1,8 @@
+number = 87
+slug = "local-windows-install"
+status = "in-progress"
+description = "At the user's request (2026-12-13): the Windows installer is the top priority..."
+role = "production"
+context_files = []
+created_at = "2026-12-13T08:50:50"
+commits = []

@@ -24,7 +24,11 @@ Older Linux systems are not supported: the app uses the system's SQLite,
 and needs version 3.45 or later, which Ubuntu 22.04 and Debian 12 do not
 have. `apt` says so and installs nothing.
 
-A release marked **Pre-release** is still being tested.
+A release marked **Pre-release** is still being tested. Release
+2026.1209.0 has the Windows installer only; macOS and Linux build from
+[source](getting-started.md) until their installers follow.
+Windows users: [Reva on Windows](windows-install.md) is the short version
+of this page.
 
 ## Download
 
