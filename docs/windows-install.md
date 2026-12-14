@@ -1,0 +1,111 @@
+# Reva on Windows
+
+Reva is a Forth system; the Reva app is its REPL in a window. This page
+installs it on Windows with one download: no git, no Rust, no
+administrator rights. (On macOS and Linux, [build it from
+source](getting-started.md); the installers for every system are in
+[Installing Reva](INSTALL.md).)
+
+## What you need
+
+- Windows 10 or 11, 64-bit (x64). Windows on ARM is not tested.
+- The internet, once, if the machine lacks Microsoft's WebView2 runtime
+  (Windows 11 has it, most Windows 10 machines too): the installer
+  downloads it.
+
+## Download
+
+The current release is **2026.1209.0**, a pre-release (still being
+tested). Download the installer:
+
+**[Reva_2026.1209.0_x86_64-setup.exe](https://github.com/softwarewrighter/reva-fork/releases/download/v2026.1209.0/Reva_2026.1209.0_x86_64-setup.exe)**
+(3.3 MB)
+
+Every release is on the
+[Releases page](https://github.com/softwarewrighter/reva-fork/releases):
+open the newest one and download the file ending in `-setup.exe`.
+
+Edge may say the file *isn't commonly downloaded*: choose **…**, then
+**Keep**, then **Show more**, **Keep anyway**. The app is new and not
+signed, so browsers do not know it yet.
+
+## Install
+
+1. Open the downloaded `Reva_2026.1209.0_x86_64-setup.exe`.
+2. Windows SmartScreen may say **Windows protected your PC**. Choose
+   **More info**, then **Run anyway**.
+3. Follow the installer. It installs Reva for you only, into
+   `%LOCALAPPDATA%\Reva`, so it does not ask for administrator rights.
+4. Start **Reva** from the Start menu.
+
+## The first start
+
+The window shows Reva's banner and the `ok>` prompt. Type a line and
+press Enter:
+
+```forth
+1 2 + .
+```
+```output
+3
+```
+
+`bye` closes the window. [A tour](tour.md) shows what else there is.
+
+## Your files
+
+Reva keeps your files in the folder **Reva** in your user folder,
+`%USERPROFILE%\Reva` (for example `C:\Users\you\Reva`). It makes the
+folder the first time it starts. To Reva the folder is `/`: a file you
+put there as `notes.txt` is `/notes.txt` in Reva. Installing, upgrading
+and uninstalling never touch it.
+
+## Upgrade
+
+Download the newer release's `-setup.exe` and run it: it installs over
+the old one. Your files stay where they are.
+
+## Uninstall
+
+**Settings › Apps › Installed apps** (Windows 10: **Apps & features**),
+**Reva**, **Uninstall**. The Reva folder with your files stays; delete it
+yourself if you no longer want them.
+
+## Check the download (optional)
+
+Each release has a `SHA256SUMS` file. Download it next to the installer
+and, in PowerShell in that folder:
+
+```text
+$f = "Reva_2026.1209.0_x86_64-setup.exe"
+(Get-FileHash $f).Hash -eq ((Select-String $f SHA256SUMS).Line -split " ")[0]
+```
+
+`True` means the file is the one the release built.
+
+## Check the installed app (testers)
+
+The release also has `check-installed.ps1`, the check the release build
+runs. It starts the app a few times (windows open and close), checks
+that it runs, writes, saves and restarts, and prints `ok` or `FAIL` per
+check. It uses a throwaway folder, never your Reva folder:
+
+```text
+powershell -ExecutionPolicy Bypass -File check-installed.ps1 `
+    -App "$env:LOCALAPPDATA\Reva\reva-desktop.exe" -RevaVersion 2026.1209.0
+```
+
+Testers: [the installer test plan](installer-test-plan.md) lists every
+step and the report to send.
+
+## Problems
+
+| What you see | What to do |
+|---|---|
+| SmartScreen has no **Run anyway** | your organization's policy blocks unsigned apps; ask its IT, or right-click the file, **Properties**, tick **Unblock**, **OK**, and run it again |
+| The installer stops while getting WebView2 | connect to the internet and run it again |
+| Reva starts but the window stays blank | install [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) (the *Evergreen Bootstrapper*) and start Reva again |
+
+Anything else: tell the person who sent you the link, with your Windows
+version (**Settings › System › About**), the release (2026.1209.0) and
+what you saw.

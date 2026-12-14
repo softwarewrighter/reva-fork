@@ -12,6 +12,11 @@ or [the TUI notebook](https://softwarewrighter.github.io/reva-fork/?eval=needs%2
 (type a Forth line such as `6 7 *` in the top pane, then Ctrl-J, Ctrl-X
 Ctrl-E, Cmd-Enter or F6; F1 lists the keys).
 
+**[Install on Windows](docs/windows-install.md)**: one download, no git,
+Rust or administrator rights
+([Reva_2026.1209.0_x86_64-setup.exe](https://github.com/softwarewrighter/reva-fork/releases/download/v2026.1209.0/Reva_2026.1209.0_x86_64-setup.exe),
+a pre-release).
+
 [![The live demo after `needs turtle/fractals 12 tree-demo`: the REPL on the left, the fractal tree in the graphics pane on the right](images/live-demo.png)](https://softwarewrighter.github.io/reva-fork/?eval=needs%20turtle/fractals&eval=12%20tree-demo)
 
 [![The TUI notebook (`notebook`) beside the graphics pane: the line `6 7 * dup . 1+` evaluated, its output 42 and the stack 43 in the lower pane, and the tree its `10 tree-demo` line drew](images/notebook.png)](https://softwarewrighter.github.io/reva-fork/?eval=needs%20turtle/fractals&eval=10%20tree-demo&eval=notebook)
@@ -100,10 +105,15 @@ requirements and the deliberate deviations from the original core are in
 The gate (`just check`) and the desktop smoke test run on Linux, macOS and
 Windows for every push and PR ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 
-**To install the desktop app** instead of building it: the installers
-for Windows, macOS and Linux are on the
+**On Windows, without git or Rust:** download
+[Reva_2026.1209.0_x86_64-setup.exe](https://github.com/softwarewrighter/reva-fork/releases/download/v2026.1209.0/Reva_2026.1209.0_x86_64-setup.exe)
+(a pre-release), run it, and start Reva from the Start menu; no
+administrator rights needed.
+[docs/windows-install.md](docs/windows-install.md) walks through it,
+SmartScreen included. Every release is on the
 [Releases page](https://github.com/softwarewrighter/reva-fork/releases);
-[docs/INSTALL.md](docs/INSTALL.md) says how.
+[docs/INSTALL.md](docs/INSTALL.md) covers the other systems' installers
+as they are released. On macOS and Linux, build from source:
 
 Requires a Rust toolchain (stable, 1.89 or newer) and SQLite (macOS has it;
 Linux: `libsqlite3-dev`; Windows: `scripts/sqlite-dll.sh`). For the browser build, also the

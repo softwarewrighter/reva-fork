@@ -11,6 +11,11 @@ Categories: `feat` new capability, `fix` a bug or wrong behavior,
 decision recorded, `plan` saga planning and reordering, `release` a
 version, `chore` bookkeeping (saga records, branch syncs).
 
+## 2026-12-13
+
+- 08:58 `chore` Step local-windows-install complete (saga record): doc-check and the docs-samples golden pass (docs-only).
+- 08:53 `docs` Reva on Windows (step local-windows-install, at the user's request: the Windows installer first, for users without git or Rust). New docs/windows-install.md: the direct download, Edge's and SmartScreen's warnings, install (per user, no admin rights), first start, files, upgrade, uninstall, the checks and a problems table. README links it at the top and in Quick start; INSTALL.md says 2026.1209.0 is Windows only; the docs index lists it; the docs-samples golden gains its line. `plan`: step local-windows-install inserted before local-arch-pkgbuild. Also the merge of #128 and the release: dev merged into main (5079273, "release 2026.1209.0", dev's tree) and tag v2026.1209.0 pushed. The release run (48424872048) built and checked the Linux and Windows installers, but GitHub never gave its macOS job a runner (twice: "not acquired by Runner of type hosted", macOS arm64 capacity; CI's macOS jobs since 2026-12-09 19:30 too), so its publish did not run. The v2026.1209.0 pre-release was made by hand from that run's CI-built, CI-checked `release-Windows` artifact: Reva_2026.1209.0_x86_64-setup.exe (sha256 ce3bcc2c…), check-installed.ps1 from the tag, SHA256SUMS; downloaded again and checked. Not yet: the live demo for 2026.1209.0 (`just publish`).
+
 ## 2026-12-09
 
 - 12:14 `chore` Step local-release-2026-1209-0 complete (saga record): `just check` green at 4ef555a, release-check ok for every deliverable.
