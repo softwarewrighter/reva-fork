@@ -70,8 +70,12 @@ config=("$out/tauri.json")
 if [[ -n "$icon" ]]; then
     # the bundles' icon set (.icns, .ico, PNGs) from the package's PNG
     cargo tauri icon "$stage/$icon" -o "$out/icons" >/dev/null
-    printf '{"bundle": {"icon": ["%s/icons/32x32.png", "%s/icons/128x128.png", "%s/icons/icon.icns", "%s/icons/icon.ico"]}}\n' \
-        "$out" "$out" "$out" "$out" > "$out/icons.json"
+    # Git Bash converts the paths it passes as arguments (/d/a/x to D:/a/x),
+    # not those written into a file (CoSy's ask 30)
+    icons="$out/icons"
+    case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) icons="$(cygpath -m "$icons")" ;; esac
+    printf '{"bundle": {"icon": ["%s/32x32.png", "%s/128x128.png", "%s/icon.icns", "%s/icon.ico"]}}\n' \
+        "$icons" "$icons" "$icons" "$icons" > "$out/icons.json"
     config+=("$out/icons.json")
 fi
 
