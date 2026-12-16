@@ -13,6 +13,7 @@ version, `chore` bookkeeping (saga records, branch syncs).
 
 ## 2026-12-16
 
+- 11:15 `chore` Step local-windows-package-icon complete (saga record): `just check` green at 9d9d679, 72 goldens.
 - 09:39 `fix` A package with an icon builds on Windows (step local-windows-package-icon, CoSy's ask 30): `scripts/make-installer.sh` wrote the icon set's paths into `icons.json` as Git Bash has them (`/d/a/...`), which tauri-build cannot open (`icon.ico not found`); Git Bash converts arguments, not a file's text. They now go through `cygpath -m`. `tests/installer-demo` has an icon, so CI's installer check covers it on all three systems; the Mac's app carries it. `plan`: CoSy's open asks added before local-arch-pkgbuild: local-shell-url (3, 4), local-windows-uses (29), local-version-control-design (27), local-where-defined (10). Also the merges of #129 and #130 into dev (2026-12-13).
 
 ## 2026-12-13

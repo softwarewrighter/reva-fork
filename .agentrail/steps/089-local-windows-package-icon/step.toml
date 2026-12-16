@@ -1,8 +1,9 @@
 number = 89
 slug = "local-windows-package-icon"
-status = "in-progress"
+status = "completed"
 description = "CoSy's ask 30 (high; ba-cosy-zip-fork docs/reva-fork-asks.md, 2026-12-16; the..."
 role = "production"
 context_files = []
 created_at = "2026-12-16T09:00:30"
-commits = []
+completed_at = "2026-12-16T10:57:06"
+commits = ["9d9d679f37f64d3f1b701bb85e704cf731620dd7"]
