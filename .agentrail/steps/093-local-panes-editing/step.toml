@@ -1,0 +1,8 @@
+number = 93
+slug = "local-panes-editing"
+status = "pending"
+description = "Editing in the pane renderer (the user, 2026-12-16: CoSy's UI in actual windo..."
+role = "production"
+context_files = []
+created_at = "2026-12-16T14:34:08"
+commits = []
