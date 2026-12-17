@@ -1,0 +1,1 @@
+just fast-check (what changed, quick goldens in parallel; 16-29 s), just thorough-check (the whole gate on a commit in its own worktree, in the background), just check the fast one; CLAUDE.md's gate section

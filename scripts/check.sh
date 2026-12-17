@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The gate: everything that must pass before a commit (`just check`).
+# The whole gate, as CI and scripts/thorough-check.sh run it (`just
+# thorough-check`); after each feature, scripts/fast-check.sh.
 #
 #   scripts/check.sh            all of it
 #   scripts/check.sh --fast     skip the desktop component (Tauri)

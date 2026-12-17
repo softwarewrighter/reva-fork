@@ -103,7 +103,7 @@ requirements and the deliberate deviations from the original core are in
 ## Quick start
 
 [![ci](https://github.com/softwarewrighter/reva-fork/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/softwarewrighter/reva-fork/actions/workflows/ci.yml)
-The gate (`just check`) and the desktop smoke test run on Linux, macOS and
+The gate (`scripts/check.sh`) and the desktop smoke test run on Linux, macOS and
 Windows for every push and PR ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 
 **On Windows, without git or Rust:** download

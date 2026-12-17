@@ -442,18 +442,25 @@ so the cloud lane can rebase.
 
 ## The gate
 
-`just check` (`scripts/check.sh`) before every commit: fmt and
-clippy `-D warnings` and tests in every component, the wasm build
-and its node tests, the goldens on the release CLI, the license check,
-and sw-checklist. `just check --fast` skips the desktop component.
+Checking never holds up work (the user, 2026-12-16):
 
-**Docs-only exception** (the user, 2026-11-01): a commit that changes
-only Markdown (`*.md`), `images/` and saga records (`.agentrail/`)
-runs `scripts/doc-check.sh` on the Markdown files it changes instead of
-`just check`. Adding or removing a `docs/*.md` page also changes the
-`docs-samples` golden, so run `scripts/regress.sh -p docs-samples` too.
-Anything else in the commit (code, `lib/`, scripts, goldens) means the
-full gate.
+- **`just fast-check`** after each feature and before its commit (`just
+  check` is the same, unless `REVA_CHECK=thorough`): what the branch
+  changed since `dev`, usually well under a minute. The changed components'
+  fmt, clippy `-D warnings` and tests, every golden but the slow one
+  (parity-examples), the page's node tests, `scripts/doc-check.sh` on
+  changed Markdown, licenses if a manifest changed, sw-checklist.
+- **`just thorough-check`** now and then (about once per PR, and before a
+  release), in the background while work goes on: everything
+  (`scripts/check.sh`), on a commit, in a worktree of its own under
+  `target/thorough/`; `--last` shows the result. CI runs the same.
+- **Work stops only for a regression**: when a thorough run or CI finds
+  one, fix it first, then go on. Do not wait for either to commit,
+  complete a step, open a PR or start the next step.
+
+A release is the exception: it waits for a green thorough run on its
+commit. Adding or removing a `docs/*.md` page also changes the
+`docs-samples` golden.
 
 Every golden passes on macOS and Linux alike (no known-failure list,
 since local-portable-gates). Scripts get a time limit through
