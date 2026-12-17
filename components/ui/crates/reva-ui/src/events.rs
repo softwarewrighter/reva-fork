@@ -10,7 +10,7 @@
 //! `K_ANY` before the key's own callback; programs set one or the other.)
 
 use reva_ui_base::change::{Change, Handle};
-use reva_ui_base::keys::{CR, SHIFT, SP, TAB, name};
+use reva_ui_base::keys::{CR, CTRL, SHIFT, SP, TAB, name};
 use reva_ui_base::kind::Kind;
 
 use crate::ui::{CLOSE, CONTINUE, Call, DEFAULT, Event, Loop, Ui};
@@ -19,6 +19,9 @@ impl Ui {
     /// What `event` does: a callback for the host to run (then
     /// [`Ui::finish`]), or `None` when the model has done it all.
     pub fn event(&mut self, event: Event) -> Option<Call> {
+        if self.text_event(event) {
+            return None;
+        }
         match event {
             Event::Key(code) => {
                 let target = self.focus.or_else(|| self.shown.last().copied())?;
@@ -31,14 +34,6 @@ impl Ui {
             Event::Focus(h) => {
                 self.focus = Some(h);
                 self.tree.changes.push(Change::Focus { handle: h });
-                None
-            }
-            Event::Caret(h, lin, col) => {
-                self.set(h, "CARET", Some(&format!("{lin},{col}")));
-                None
-            }
-            Event::Select(h, from, to) => {
-                self.set(h, "SELECTIONPOS", Some(&format!("{from}:{to}")));
                 None
             }
             Event::Close(d) => self.call(d, "CLOSE_CB", vec![], event).or_else(|| {
@@ -54,7 +49,7 @@ impl Ui {
             Event::Timer(h) if self.get(h, "RUN").as_deref() == Some("YES") => {
                 self.call(h, "ACTION_CB", vec![], event)
             }
-            Event::Timer(_) => None,
+            Event::Timer(_) | Event::Caret(..) | Event::Select(..) | Event::Paste => None,
         }
     }
 
@@ -130,9 +125,29 @@ impl Ui {
         if matches!(kind, Kind::Button | Kind::Toggle) && (code == CR || code == SP) {
             return self.event(Event::Click(focus));
         }
+        if let Some(way) = zoom(code) {
+            self.tree.changes.push(Change::Attr {
+                handle: focus,
+                name: "ZOOM".into(),
+                value: Some(way.into()),
+            });
+            return None;
+        }
         if self.texts.get_mut(&focus).is_some_and(|t| t.key(code)) {
             self.note_text(focus);
         }
         None
+    }
+}
+
+/// Ctrl and `+`, `-` or `0` no callback took: a renderer with fonts
+/// makes the focused pane's larger (`+`), smaller (`-`) or normal (`0`),
+/// told by a ZOOM change (not kept as an attribute).
+fn zoom(code: u32) -> Option<&'static str> {
+    match char::from_u32(code & !(CTRL | SHIFT)).filter(|_| code & CTRL != 0)? {
+        '+' | '=' => Some("+"),
+        '-' | '_' => Some("-"),
+        '0' => Some("0"),
+        _ => None,
     }
 }

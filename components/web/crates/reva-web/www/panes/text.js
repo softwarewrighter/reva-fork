@@ -28,7 +28,7 @@ export class TextPane {
     this.el.append(this.area, this.clip);
     this.font = FONT;
     this.listen();
-    new ResizeObserver(() => this.placeCaret()).observe(this.area);
+    new ResizeObserver(() => { this.placeCaret(); this.measure(); }).observe(this.area);
   }
 
   listen() {
@@ -42,8 +42,11 @@ export class TextPane {
       e.preventDefault();
       // text that came without a key: an emoji picker, a phone's keyboard
       if (e.inputType === "insertText") ui.paste(e.data);
+      else if (e.inputType === "insertFromDrop") ui.paste(e.dataTransfer?.getData("text/plain"));
     });
-    a.addEventListener("compositionend", (e) => { this.sync(); ui.paste(e.data); });
+    // accents and Asian input: the system edits until it is done (its own caret shown)
+    a.addEventListener("compositionstart", () => this.el.classList.add("composing"));
+    a.addEventListener("compositionend", (e) => { this.el.classList.remove("composing"); this.sync(); ui.paste(e.data); });
     a.addEventListener("paste", (e) => { e.preventDefault(); ui.paste(e.clipboardData?.getData("text/plain") ?? ""); });
     a.addEventListener("cut", (e) => {
       e.preventDefault();
@@ -70,20 +73,22 @@ export class TextPane {
       e.preventDefault();
       this.area.select();
       this.report();
-    } else if (!mod && (e.key === "PageDown" || e.key === "PageUp")) {
-      e.preventDefault();
-      this.page(e.key === "PageDown" ? 1 : -1);
     } else {
       this.ui.keydown(e);
     }
   }
 
-  /** A page up or down: the caret moves as far as the pane shows. */
-  page(way) {
-    const lines = Math.max(1, Math.floor(this.area.clientHeight / this.lineHeight()) - 1);
-    const [lin, col] = (this.node.attrs.get("CARET") ?? "1,1").split(",").map(Number);
-    const last = this.area.value.split("\n").length;
-    this.ui.send(`caret ${this.node.h} ${Math.min(last, Math.max(1, lin + way * lines))} ${col}`);
+  /** The columns and lines the pane shows, to the VM (Page Up and Down) when they change. */
+  measure() {
+    const a = this.area, ctx = (TextPane.ctx ??= document.createElement("canvas").getContext("2d"));
+    ctx.font = getComputedStyle(a).font;
+    const cols = Math.max(1, Math.floor((a.clientWidth - 12) / (ctx.measureText("M").width || 8)));
+    const lines = Math.max(1, Math.floor((a.clientHeight - 12) / this.lineHeight()) - 1);
+    const size = `${cols} ${lines}`;
+    if (a.clientHeight && size !== this.size) {
+      this.size = size;
+      this.ui.send(`size ${this.node.h} ${size}`);
+    }
   }
 
   /** The caret or selection the mouse left, to the VM. */
@@ -157,6 +162,7 @@ export class TextPane {
     this.area.style.lineHeight = `${this.lineHeight()}px`;
     this.reveal();
     this.placeCaret();
+    this.measure();
   }
 
   /** One size larger or smaller; 0: back to normal. */

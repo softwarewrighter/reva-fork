@@ -55,5 +55,34 @@ pub fn moved(chars: &[char], caret: usize, motion: Motion) -> usize {
         Motion::LineEnd => line_bounds(chars, line).1,
         Motion::TextStart => 0,
         Motion::TextEnd => chars.len(),
+        Motion::WordLeft | Motion::WordRight => word(chars, caret, motion == Motion::WordRight),
+        Motion::PageUp(n) => (0..n.max(1)).fold(caret, |c, _| moved(chars, c, Motion::Up)),
+        Motion::PageDown(n) => (0..n.max(1)).fold(caret, |c, _| moved(chars, c, Motion::Down)),
     }
+}
+
+/// From `caret` over the spaces and then the word next to it (letters,
+/// digits and `_`; else a run of other marks), forward or back.
+fn word(chars: &[char], caret: usize, forward: bool) -> usize {
+    let class = |c: char| {
+        if c.is_whitespace() {
+            0
+        } else if c.is_alphanumeric() || c == '_' {
+            1
+        } else {
+            2
+        }
+    };
+    let at = |i: usize| class(chars[if forward { i } else { i - 1 }]);
+    let more = |i: usize| if forward { i < chars.len() } else { i > 0 };
+    let step = |i: usize| if forward { i + 1 } else { i - 1 };
+    let mut i = caret.min(chars.len());
+    while more(i) && at(i) == 0 {
+        i = step(i);
+    }
+    let kind = if more(i) { at(i) } else { 0 };
+    while more(i) && at(i) == kind && kind != 0 {
+        i = step(i);
+    }
+    i
 }

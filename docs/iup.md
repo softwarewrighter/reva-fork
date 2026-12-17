@@ -22,12 +22,28 @@ program is unchanged and does not know; its keys work as before.
 | To | Do |
 |---|---|
 | resize a pane | drag the divider beside it (double-click: both the same size) |
-| change one pane's font size | Ctrl or Command with `+` or `-`, or Ctrl and the wheel; `0` puts it back |
+| change one pane's font size | Ctrl or Command with `+` or `-`, or Ctrl and the wheel; `0` puts it back (unless the program uses those keys) |
 | stand the panes side by side, or stack them | the `◫` button |
-| move or resize the window | drag its title bar, or its right and bottom edges |
-| fill the page, or go back | the `⛶` button, or double-click the title bar |
+| move or resize a second window | drag its title bar, or its right and bottom edges (the first fills the page: resize the app's window or the browser's) |
 | go to another pane | click it, or Tab and Shift-Tab |
 | close the window | `×` |
+
+Editing in a pane:
+
+| Keys | Do |
+|---|---|
+| arrows, Home, End, Page Up and Down | move; Page keys by the lines the pane shows |
+| Ctrl with Left or Right (Option on a Mac) | by words; with Backspace or Delete, delete a word |
+| Cmd with the arrows (a Mac) | to the ends of the line, or of the text |
+| Shift with any of these | select |
+| Ctrl-A, -E, -B, -F, -P, -N, -D, -H, -K | as in Emacs and the REPL |
+| Ctrl-C or Cmd-C, Cmd-X, Cmd-V or Ctrl-V | copy, cut, paste (a paste is one undo step) |
+| Ctrl-X | cut, unless the program uses it (the notebook's Ctrl-X Ctrl-E) |
+| Ctrl-Z or Cmd-Z; Ctrl-Y or Cmd-Shift-Z | undo; redo |
+
+Accented letters and other input methods compose as usual. Every key
+goes first to the program, whose own keys (F6, Ctrl-S, ...) come before
+editing.
 
 The pane with the keyboard has a coloured border and a blinking caret;
 the others keep a dim one. Scrollbars show only where the text does not

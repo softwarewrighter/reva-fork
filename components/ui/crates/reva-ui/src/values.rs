@@ -8,7 +8,7 @@ use reva_ui_text::pos::{line_bounds, line_col, line_count};
 use reva_ui_text::text::Text;
 use reva_ui_tree::tree::normal;
 
-use crate::ui::Ui;
+use crate::ui::{Event, Ui};
 
 /// Two numbers `"a:b"` (SELECTIONPOS), or one (CARETPOS) for both.
 fn offsets(t: &Text, s: &str) -> Option<(usize, usize)> {
@@ -49,6 +49,34 @@ impl Ui {
         }
     }
 
+    /// An event about a text's own state: its caret or selection put,
+    /// text pasted into the focused one (`pasting`), the lines it shows
+    /// (`Size`: its Page Up and Down).  False for other events.
+    pub(crate) fn text_event(&mut self, event: Event) -> bool {
+        match event {
+            Event::Caret(h, lin, col) => drop(self.set(h, "CARET", Some(&format!("{lin},{col}")))),
+            Event::Select(h, a, b) => drop(self.set(h, "SELECTIONPOS", Some(&format!("{a}:{b}")))),
+            Event::Size(h, _, lines) if self.texts.contains_key(&h) => {
+                if let Some(t) = self.texts.get_mut(&h) {
+                    t.page = lines.max(1) as usize;
+                }
+            }
+            Event::Paste => {
+                let text = std::mem::take(&mut self.pasting)
+                    .replace("\r\n", "\n")
+                    .replace('\r', "\n");
+                if let Some(f) = self.focus.filter(|f| self.texts.contains_key(f)) {
+                    if let Some(t) = self.texts.get_mut(&f) {
+                        t.insert(&text);
+                    }
+                    self.note_text(f);
+                }
+            }
+            _ => return false,
+        }
+        true
+    }
+
     /// Record a text element's VALUE, CARET and SELECTION as changes.
     pub(crate) fn note_text(&mut self, handle: Handle) {
         let Some(t) = self.texts.get(&handle) else {
@@ -72,6 +100,7 @@ fn set_text(t: &mut Text, name: &str, v: &str) -> Option<bool> {
         "VALUE" => {
             *t = Text {
                 caret: 0,
+                page: t.page,
                 ..Text::new(v, t.multiline)
             };
             return Some(true);

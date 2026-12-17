@@ -1,0 +1,8 @@
+number = 94
+slug = "local-panes-layouts"
+status = "pending"
+description = "Layouts, part 1 of the old local-panes-desktop (split at the user's request, ..."
+role = "production"
+context_files = []
+created_at = "2026-12-16T14:34:08"
+commits = []

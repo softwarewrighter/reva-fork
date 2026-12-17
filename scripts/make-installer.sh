@@ -93,7 +93,8 @@ case "$(uname -s)" in
     MINGW*|MSYS*|CYGWIN*) bundles=nsis arch=$(uname -m) ;;
     *) echo "make-installer: no installers for $(uname -s)" >&2; exit 1 ;;
 esac
-rm -rf "$tdir/bundle"
+# (on a Mac the bundle folder is a link into bundles.noindex: components/desktop/build.sh)
+rm -rf "$tdir/bundle" "$root/target/bundles.noindex"
 args=()
 for c in "${config[@]}"; do args+=(--config "$c"); done
 "$root/components/desktop/build.sh" --bundle "${args[@]}" --bundles "$bundles" ${target[@]+"${target[@]}"}
@@ -110,5 +111,5 @@ while IFS= read -r f; do
     cp "$f" "$out/$name1"
     echo "installer: $out/$name1"
     n=$((n + 1))
-done < <(find "$tdir/bundle" \( -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' -o -name '*-setup.exe' \) -type f)
+done < <(find -H "$tdir/bundle" \( -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' -o -name '*-setup.exe' \) -type f)
 [[ $n -gt 0 ]] || { echo "make-installer: no installer was made" >&2; exit 1; }

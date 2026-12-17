@@ -16,6 +16,8 @@ pub struct Text {
     pub redo: Vec<(Vec<char>, usize)>,
     /// Whether the last edit was typing, so typing goes on in one step.
     pub typing: bool,
+    /// The lines the renderer shows at once (Page Up and Down); 0: unknown.
+    pub page: usize,
 }
 
 /// A caret motion (the arrows, Home and End, Ctrl-Home and Ctrl-End).
@@ -29,4 +31,10 @@ pub enum Motion {
     LineEnd,
     TextStart,
     TextEnd,
+    /// To the start of the word before, or past the end of the next.
+    WordLeft,
+    WordRight,
+    /// Up or down by this many lines.
+    PageUp(usize),
+    PageDown(usize),
 }

@@ -100,7 +100,7 @@ testers check: [INSTALL.md](INSTALL.md), [installer-test-plan.md](installer-test
 
 ```bash
 cargo install tauri-cli --version "^2" --locked     # once, ~8 min
-components/desktop/build.sh --bundle                           # plain Reva's installers in target/release/bundle/
+components/desktop/build.sh --bundle                           # plain Reva's installers in target/release/bundle/ (on a Mac a link into target/bundles.noindex/, which Spotlight skips)
 just installer [PACKAGE_DIR]                         # a package's (below), in target/installer/
 ```
 

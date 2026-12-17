@@ -35,6 +35,8 @@ pub struct Ui {
     /// CD's canvases on the IUP canvases (reva-cd); their drawings reach
     /// the renderer as the canvases' DRAW attribute.
     pub cd: reva_cd::state::Cd,
+    /// The text of the `paste` event being handled.
+    pub pasting: String,
 }
 
 /// An event loop: `IupMainLoop`, or `IupPopup` of a dialog (it ends when
@@ -65,10 +67,14 @@ pub enum Event {
     /// A dialog's close box.
     Close(Handle),
     /// The renderer laid a canvas out at a width and height (pixels):
-    /// RESIZE_CB, then ACTION (the redraw).
+    /// RESIZE_CB, then ACTION (the redraw).  For a text, columns and lines
+    /// it shows (its Page Up and Down).
     Size(Handle, i32, i32),
     /// A running timer's TIME passed: its ACTION_CB.
     Timer(Handle),
+    /// Text pasted (`Ui::pasting`): into the focused text, one undo step;
+    /// no key callbacks run, as in IUP.
+    Paste,
 }
 
 /// A callback the host runs for an event: function `func` (for Reva, a

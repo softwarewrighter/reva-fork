@@ -21,6 +21,8 @@ pub const UP: u32 = 0xFF52;
 pub const RIGHT: u32 = 0xFF53;
 pub const DOWN: u32 = 0xFF54;
 pub const END: u32 = 0xFF57;
+pub const PGUP: u32 = 0xFF55;
+pub const PGDN: u32 = 0xFF56;
 pub const DEL: u32 = 0xFFFF;
 
 /// The modifiers' letters in names, in this order (`K_sF6`, `K_cS`).

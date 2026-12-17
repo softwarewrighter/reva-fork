@@ -11,11 +11,28 @@ import { tileBox } from "./tiles.js";
 import { Frame } from "./frame.js";
 import { widget } from "./widgets.js";
 
-const ZOOM = { "+": 1, "=": 1, "-": -1, _: -1, 0: 0 };
+const ZOOM = { "+": 1, "-": -1, 0: 0 };
+const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
+const ESCAPES = { "\\": "\\\\", " ": "\\s", "\n": "\\n", "\r": "\\r", "\t": "\\t" };
+/** `text` as reva-ui-base's codec writes attribute values. */
+const escape = (text) => text.replace(/[\\ \n\r\t]/g, (c) => ESCAPES[c]);
+
+/**
+ * A Mac's text keys as the model has them: Cmd with the arrows to the ends
+ * of the line or the text, Option with the arrows or Backspace by words,
+ * Cmd-Shift-Z redo.  [key, ctrl] or null.
+ */
+function macKey(e) {
+  const k = e.key, arrows = { ArrowLeft: "Home", ArrowRight: "End", ArrowUp: "Home", ArrowDown: "End" };
+  if (e.metaKey && !e.ctrlKey && !e.altKey && k in arrows) return [arrows[k], k === "ArrowUp" || k === "ArrowDown"];
+  if (e.altKey && !e.metaKey && !e.ctrlKey && /^(ArrowLeft|ArrowRight|Backspace|Delete)$/.test(k)) return [k, true];
+  if (e.metaKey && e.shiftKey && k.toLowerCase() === "z") return ["y", true];
+  return null;
+}
 
 export class Panes {
   /**
-   * `root`: the element to draw in.  `on`: { event(line), paste(text),
+   * `root`: the element to draw in.  `on`: { event(line),
    * code(key, shift, ctrl, alt), busy() }.  `name`: whose layout to keep.
    */
   constructor(root, on, name) {
@@ -34,13 +51,20 @@ export class Panes {
   }
 
   send(line) { this.on.event(line); }
-  paste(text) { if (text) this.on.paste(text); }
+  /** Text into the focused pane: one line, one undo step (`paste =TEXT`). */
+  paste(text) { if (text) this.send(`paste =${escape(text)}`); }
 
   /** Apply change lines and draw what they changed. */
   changes(text) {
     const { model } = this, dirty = new Set(), shaped = new Set();
     let focus = false;
-    model.apply(text, { attr: (n) => dirty.add(n), shape: (n) => shaped.add(n) });
+    const zooms = [];
+    model.apply(text, {
+      attr: (n, name) => (name === "ZOOM" ? zooms.push(n) : dirty.add(n)),
+      shape: (n) => shaped.add(n),
+    });
+    // the font keys no program callback took (reva-ui's ZOOM change)
+    for (const n of zooms) (this.views.get(n.h)?.pane ?? this.views.get(this.lastText)?.pane)?.zoom(ZOOM[n.attrs.get("ZOOM")] ?? 0);
     focus = /^focus /m.test(text);
     if (!model.drawable()) { this.stale = true; return; } // the cells draw it
     if (this.stale) {
@@ -207,14 +231,19 @@ export class Panes {
   }
 
   keydown(e) {
-    const mod = e.ctrlKey || e.metaKey, a = e.target;
-    const graph = e.getModifierState("AltGraph") || (e.altKey && !mod && /^[^\x00-\x7f]$/u.test(e.key));
-    if (mod && !graph && !e.altKey && e.key in ZOOM) {
+    const mac = MAC && macKey(e);
+    if (mac) {
       e.preventDefault();
-      this.views.get(this.lastText)?.pane?.zoom(ZOOM[e.key]);
+      const code = this.on.code(mac[0], e.shiftKey, mac[1], false);
+      if (code !== undefined) this.send(`key ${code}`);
       return;
     }
+    const mod = e.ctrlKey || e.metaKey, a = e.target;
+    const graph = e.getModifierState("AltGraph") || (e.altKey && !mod && /^[^\x00-\x7f]$/u.test(e.key));
     const k = e.key.toLowerCase();
+    // Ctrl-X: the selection copied, then the key to the program, which cuts
+    // unless it has its own use for it (Cmd-X is the browser's cut)
+    if (e.ctrlKey && !e.metaKey && !graph && k === "x" && a.selectionStart !== a.selectionEnd) document.execCommand("copy");
     if (mod && !graph && k === "c" && a.selectionStart === a.selectionEnd && e.ctrlKey && this.on.busy()) {
       e.preventDefault();
       this.send("interrupt"); // nothing to copy, and the program is running on
@@ -222,7 +251,9 @@ export class Panes {
     }
     // copying and pasting are the browser's (text.js takes the paste)
     if (mod && !graph && (k === "c" || k === "v" || (k === "x" && e.metaKey))) return;
-    const code = this.on.code(e.key, e.shiftKey, mod && !graph, e.altKey && !graph);
+    // the font keys as their unshifted key (Ctrl-+ is Ctrl-=), for the program first
+    const name = e.key === "=" && mod ? "+" : e.key === "_" && mod ? "-" : e.key;
+    const code = this.on.code(name, e.shiftKey, mod && !graph, e.altKey && !graph);
     if (code === undefined) return;
     e.preventDefault();
     e.stopPropagation();
