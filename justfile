@@ -67,9 +67,17 @@ installer *ARGS:
 release-check *ARGS:
     scripts/release-check.sh "$@"
 
-# the gate before every commit: fmt, clippy, tests, goldens, licenses, sw-checklist (--fast skips the desktop)
+# the gate: fast-check, or thorough-check with REVA_CHECK=thorough
 check *ARGS:
-    scripts/check.sh "$@"
+    scripts/${REVA_CHECK:-fast}-check.sh "$@"
+
+# after each feature, a minute or two: the changed components, the quick goldens, the page, docs, sw-checklist
+fast-check *ARGS:
+    scripts/fast-check.sh "$@"
+
+# everything, on a commit in its own worktree, in the background of work now and then (--last: the result)
+thorough-check *ARGS:
+    scripts/thorough-check.sh "$@"
 
 # timing guard for refactors of hot code: medians vs this host's baseline (--record to set it)
 bench-guard *ARGS:

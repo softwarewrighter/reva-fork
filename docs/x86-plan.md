@@ -193,4 +193,4 @@ what is not scheduled yet at the end.
 - Goldens (`work/reg-rs`): boot, core words, errors, files, floats,
   images, SQLite, `see`, the parity report of all 132 examples, and every
   code sample in `docs/`.
-- `just check` runs all of them before every commit.
+- `just thorough-check` and CI run all of them.
