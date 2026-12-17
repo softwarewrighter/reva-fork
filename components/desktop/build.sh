@@ -28,6 +28,17 @@ rm -rf "$here/dist/ui" && cp -R "$www/ui" "$here/dist/ui"
 cp -R "$www/panes" "$here/dist/panes"
 cd "$here"
 mode="${1:-}"
+# On a Mac the bundles' folders are links into target/bundles.noindex:
+# Spotlight skips a folder named *.noindex, so a test build's .app does not
+# show in the Mac's Apps (Launchpad) as if installed.
+if [[ "$mode" == --bundle && "$(uname -s)" == Darwin ]]; then
+    for rel in release universal-apple-darwin/release; do
+        link="$here/../../target/$rel/bundle" real="$here/../../target/bundles.noindex/${rel//\//-}"
+        mkdir -p "$real" "$(dirname "$link")"
+        [[ -L "$link" ]] || rm -rf "$link"
+        ln -sfn "$real" "$link"
+    done
+fi
 [[ $# -gt 0 ]] && shift
 case "$mode" in
     --install) cargo install --locked --path crates/reva-desktop ;;
