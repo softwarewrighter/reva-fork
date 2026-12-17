@@ -12,11 +12,20 @@
 // Changes made outside the loop arrive on the "tui" UI channel after each
 // run slice.  While a dialog is shown the TUI takes the place of the REPL's
 // output and input line in its column, so the graphics pane stays in sight.
+// The changes go to two renderers: the cells above, and windows with real
+// text panes (panes/panes.js), which are the ones shown unless the page
+// says `cells` or a dialog has something only the cells draw (a canvas, a
+// list, a menu, ...).
 // File dialogs are answered "cancelled" for now.
 
+import { Panes } from "./panes/panes.js";
+
 export class TuiPane {
-  constructor(pane) {
+  /** `cells`: dialogs as cells only; `name`: whose window layout to keep. */
+  constructor(pane, { cells = false, name } = {}) {
     this.pane = pane;
+    this.cells = cells;
+    this.name = name;
     this.queue = [];
     this.waiter = null;
     this.mod = null;
@@ -30,7 +39,18 @@ export class TuiPane {
     await mod.default();
     this.screen = this.pane.querySelector(".tui-root");
     mod.mount(this.screen, (line) => this.event(line));
+    if (!this.cells) {
+      const root = Object.assign(document.createElement("div"), { id: "panes-root" });
+      this.pane.append(root);
+      this.panes = new Panes(root, {
+        event: (line) => this.event(line),
+        paste: (text) => mod.paste(text),
+        code: (...key) => mod.key_code(...key),
+        busy: () => !this.waiter,
+      }, this.name);
+    }
     this.mod = mod;
+    this.choose();
     new ResizeObserver(() => this.fit()).observe(this.pane);
     // A paste the element did not take (WebKit may send it to the document).
     document.addEventListener("paste", (e) => {
@@ -82,7 +102,10 @@ export class TuiPane {
     this.timers(text);
     this.chain = this.chain.then(async () => {
       const mod = await this.load();
-      this.show(mod.changes(text));
+      const on = mod.changes(text);
+      this.show(on); // first, so that the windows find the pane's size
+      this.panes?.changes(text);
+      this.choose();
     });
     return this.chain;
   }
@@ -105,7 +128,7 @@ export class TuiPane {
     if (m.reset) {
       for (const t of this.timer?.values() ?? []) clearInterval(t.id);
       this.timer = new Map();
-      this.chain = this.chain.then(() => { this.mod?.reset(); this.queue = []; this.show(false); });
+      this.chain = this.chain.then(() => { this.mod?.reset(); this.panes?.reset(); this.queue = []; this.show(false); });
     } else if (m.text) {
       this.apply(m.text).catch((e) => console.warn("reva: TUI:", e));
     }
@@ -139,15 +162,27 @@ export class TuiPane {
     return { bytes: Array.from(new TextEncoder().encode(line)) };
   }
 
+  /** Windows, or cells if the page wants them or only they can draw this. */
+  choose() {
+    const panes = !!this.panes?.model.drawable();
+    if (panes === this.windows) return;
+    this.windows = panes;
+    this.pane.classList.toggle("panes", panes);
+    document.body.classList.toggle("panes-on", panes && !this.pane.hidden);
+    if (!panes && !this.pane.hidden) { this.fit(); this.pane.querySelector(".tui")?.focus(); }
+  }
+
   /** Show the TUI in place of the REPL's output and input line, or not. */
   show(on) {
     const was = !this.pane.hidden;
     this.pane.hidden = !on;
     document.body.classList.toggle("tui-on", on);
+    document.body.classList.toggle("panes-on", on && !!this.windows);
     if (on !== was) this.onShow?.(on);
     if (on && !was) {
       this.fit();
-      this.pane.querySelector(".tui")?.focus();
+      if (this.windows) this.panes.refocus();
+      else this.pane.querySelector(".tui")?.focus();
     }
     if (!on && was) document.getElementById("line")?.focus();
   }

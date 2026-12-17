@@ -37,6 +37,10 @@ impl Ui {
                 self.set(h, "CARET", Some(&format!("{lin},{col}")));
                 None
             }
+            Event::Select(h, from, to) => {
+                self.set(h, "SELECTIONPOS", Some(&format!("{from}:{to}")));
+                None
+            }
             Event::Close(d) => self.call(d, "CLOSE_CB", vec![], event).or_else(|| {
                 self.hide(d);
                 None

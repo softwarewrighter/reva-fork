@@ -1,0 +1,166 @@
+// The windows with real text panes (www/panes), used as a person would:
+// tests/workbench opens in the real page in headless Chrome (chrome.mjs),
+// with real key presses, clicks and drags; then what the panes show is
+// checked.  First the DOM-free model on its own.  Prints a transcript,
+// exits non-zero on any mismatch and with 2 if no Chrome is found.
+//
+//   node components/web/crates/reva-web/test/panes.mjs
+//   PANES_PNG=DIR node ...      also writes pictures of it into DIR
+import { writeFileSync } from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { withChrome } from "./chrome.mjs";
+import { Model, charsBefore, expands, offsetOf, tiles, userSize } from "../www/panes/model.js";
+
+let failed = 0;
+const check = (what, got, want = true) => {
+  const [g, w] = [JSON.stringify(got), JSON.stringify(want)];
+  if (g !== w) failed++;
+  console.log(`${g === w ? "ok  " : "FAIL"} ${what}${g === w ? "" : `: ${g} (want ${w})`}`);
+};
+
+// The model: changes, what expands, how a box divides.
+const m = new Model();
+m.apply(`created 1 vbox
+created 2 label
+created 3 multiline
+created 4 label
+created 5 multiline
+created 6 hbox
+created 7 button
+created 8 dialog
+attr 3 EXPAND =YES
+attr 3 SIZE =300x48
+attr 5 EXPAND =YES
+attr 5 VALUE =a\\sb\\\\n\\nsecond
+appended 1 2
+appended 1 3
+appended 1 4
+appended 1 5
+appended 6 7
+appended 1 6
+appended 8 1
+shown 8 -1 -1 modeless`);
+check("escapes", m.nodes.get(5).attrs.get("VALUE"), "a b\\n\nsecond");
+check("a row of buttons does not expand", expands(m.nodes.get(6), "x"), false);
+check("SIZE in characters", userSize(m.nodes.get(3)), [75, 6]);
+const t = tiles(m.nodes.get(1), "y");
+check("two panes, each with its label", t.groups.map((g) => [g.labels.map((n) => n.h), g.pane.h]), [[[2], 3], [[4], 5]]);
+check("the buttons stay outside", t.after.map((n) => n.h), [6]);
+check("drawable", m.drawable());
+m.apply("created 9 canvas\nappended 1 9");
+check("a canvas is for the cells", m.drawable(), false);
+check("offset of 2,3", offsetOf("a😀b\nsecond", "2,3"), 7);
+check("characters, not UTF-16 units", charsBefore("a😀b", 3), 2);
+
+const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "../../../../..");
+const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
+
+await withChrome("panes", async ({ dt, url }) => {
+  const { targetId } = await dt.send("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await dt.send("Target.attachToTarget", { targetId, flatten: true });
+  const S = (method, params) => dt.send(method, params, sessionId);
+  const ev = async (expression) => (await S("Runtime.evaluate", { expression, returnByValue: true })).result.value;
+  const until = async (what, expression) => {
+    for (let i = 0; i < 100; i++) {
+      if (await ev(expression)) return;
+      await sleep(100);
+    }
+    throw new Error(`panes: ${what}: not within 10 s\n${await ev("document.body?.innerText")}`);
+  };
+  const key = async (name, vk, modifiers = 0, text) => {
+    await S("Input.dispatchKeyEvent", { type: text ? "keyDown" : "rawKeyDown", key: name, windowsVirtualKeyCode: vk, modifiers, text });
+    await S("Input.dispatchKeyEvent", { type: "keyUp", key: name, windowsVirtualKeyCode: vk, modifiers });
+  };
+  const mouse = (type, x, y) => S("Input.dispatchMouseEvent",
+    { type, x, y, button: "left", buttons: type === "mouseReleased" ? 0 : 1, clickCount: 1 });
+  const box = (selector, i = 0) => ev(`(() => { const r = document.querySelectorAll(${JSON.stringify(selector)})[${i}].getBoundingClientRect();
+    return [r.x, r.y, r.width, r.height].map(Math.round); })()`);
+  const drag = async (x, y, dx, dy) => {
+    await mouse("mousePressed", x, y);
+    await mouse("mouseMoved", x + dx / 2, y + dy / 2);
+    await mouse("mouseMoved", x + dx, y + dy);
+    await mouse("mouseReleased", x + dx, y + dy);
+    await sleep(200);
+  };
+  const click = async (selector, i = 0) => {
+    const [x, y, w, h] = await box(selector, i);
+    await drag(x + Math.min(w / 2, 30), y + Math.min(h / 2, 14), 0, 0);
+  };
+  const panes = async () => JSON.parse(await ev(`JSON.stringify([...document.querySelectorAll(".p-text")].map((p) => {
+    const a = p.querySelector("textarea");
+    return { on: p.classList.contains("on"), font: a.style.fontSize, w: p.offsetWidth, h: p.offsetHeight, text: a.value,
+      across: a.scrollWidth > a.clientWidth, down: a.scrollHeight > a.clientHeight }; }))`));
+  const picture = async (name) => process.env.PANES_PNG && writeFileSync(path.join(process.env.PANES_PNG, name),
+    Buffer.from((await S("Page.captureScreenshot", {})).data, "base64"));
+  const open = async (query = "") => {
+    await S("Page.navigate", { url: `${url}?package=pkg/${query}` });
+    await until("the package", 'document.body?.innerText.includes("to open the window")');
+    await ev('document.getElementById("line").focus()');
+    await S("Input.insertText", { text: "workbench" });
+    await key("Enter", 13, 0, "\r");
+  };
+  const CTRL = 2, SHIFT = 8;
+
+  await S("Page.enable");
+  await S("Emulation.setDeviceMetricsOverride", { width: 1200, height: 800, deviceScaleFactor: 1, mobile: false });
+  await open();
+  await until("the window", 'document.querySelectorAll(".p-text textarea").length === 3 && !!document.querySelector(".p-text.on")');
+  let p = await panes();
+  check("three panes, the first has the keyboard", p.map((q) => q.on), [true, false, false]);
+  check("no scrollbars while the text fits", p.some((q) => q.across || q.down), false);
+  await key("F6", 117);
+  await until("F6 runs the line", '[...document.querySelectorAll(".p-text textarea")][0].value.includes("42")');
+  check("F6 ran the caret's line", true);
+
+  for (let i = 0; i < 4; i++) await key("=", 187, CTRL);
+  check("Ctrl-+ enlarges the focused pane only", (await panes()).map((q) => q.font), ["18px", "14px", "14px"]);
+  await key("-", 189, CTRL);
+  check("Ctrl-- makes it smaller", (await panes())[0].font, "17px");
+
+  p = await panes();
+  let [x, y] = await box(".p-divider");
+  await drag(x + 50, y + 4, 0, 70);
+  let q = await panes();
+  check("a divider resizes the panes beside it", [q[0].h - p[0].h, q[1].h - p[1].h, q[2].h - p[2].h], [70, -70, 0]);
+  check("a scrollbar where the text no longer fits", q.map((r) => r.down), [false, true, false]);
+  await picture("stacked.png");
+
+  await click(".p-text", 2);
+  for (const c of "hello") await key(c, c.toUpperCase().charCodeAt(0), 0, c);
+  await until("typing", '[...document.querySelectorAll(".p-text textarea")][2].value.includes("hello")');
+  q = await panes();
+  check("a click moves the keyboard, typing lands there", [q[2].on, q[0].text.includes("hello"), q[1].text.includes("hello")], [true, false, false]);
+  await key("Tab", 9, SHIFT);
+  await until("Shift-Tab", 'document.querySelectorAll(".p-text")[1].classList.contains("on")');
+  check("Shift-Tab goes to the pane before", true);
+
+  await click(".p-bar button", 0);
+  q = await panes();
+  check("side by side", q.every((r) => Math.abs(r.w - q[0].w) < 3 && r.h > 300));
+  check("the keyboard stays in its pane", q.map((r) => r.on), [false, true, false]);
+  await click(".p-bar button", 1);
+  const before = await box(".p-window");
+  const [gx, gy] = await box(".p-se");
+  await drag(gx + 7, gy + 7, -120, -60);
+  const after = await box(".p-window");
+  check("a corner resizes the window", [after[2] - before[2], after[3] - before[3]], [-120, -60]);
+  await picture("side-by-side.png");
+
+  await key("F8", 119);
+  await until("a second window", 'document.querySelectorAll(".p-window").length === 2');
+  await picture("two-windows.png");
+  await click(".p-window.top .p-bar button:last-of-type");
+  await until("its closing", 'document.querySelectorAll(".p-window").length === 1');
+  check("a second window opens and closes", true);
+
+  await open();
+  await until("the window again", 'document.querySelectorAll(".p-text textarea").length === 3');
+  await sleep(200);
+  check("the layout is remembered", [await box(".p-window"), (await panes())[0].font], [after, "17px"]);
+
+  await open("&dialogs=cells");
+  await until("the cells", '!!document.querySelector(".tui")?.innerText.includes("Workbench")');
+  check("?dialogs=cells draws characters", await ev('document.querySelectorAll(".p-window").length'), 0);
+}, path.join(root, "tests/workbench"));
+process.exit(failed ? 1 : 0);

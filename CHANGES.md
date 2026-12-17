@@ -11,6 +11,10 @@ Categories: `feat` new capability, `fix` a bug or wrong behavior,
 decision recorded, `plan` saga planning and reordering, `release` a
 version, `chore` bookkeeping (saga records, branch syncs).
 
+## 2026-12-17
+
+- 11:31 `feat` Dialogs are windows with real text panes in the page and the desktop app (step local-panes-render, at the user's request: CoSy's UI in actual windows with resizable panes instead of the character grid, its program unchanged). New www/panes: a second renderer over the same changes and events. Dividers between the panes, each resizing only the two beside it; a font size per pane (Ctrl or Command and +, -, 0, or the wheel); scrollbars only where the text does not fit; the caret always seen, dim without the keyboard; panes stacked or side by side; the window moved, resized, filling the page; several windows; all remembered per package and dialog. Dialogs with a canvas, list, tabs, matrix or menu, and `?dialogs=cells` or the manifest's `dialogs`, keep the cells; the terminal is as before. New event line `select H FROM TO`. New test/panes.mjs (tests/workbench in headless Chrome: real keys, clicks, drags), in both gates; cd-pixels.mjs shares its driver (test/chrome.mjs). Not tried in the desktop app's own webview.
+
 ## 2026-12-16
 
 - 17:32 `chore` Step local-fast-check complete (saga record): fast-check ok.

@@ -1,6 +1,6 @@
 number = 92
 slug = "local-panes-render"
-status = "pending"
+status = "in-progress"
 description = "The pane renderer (the user, 2026-12-16: CoSy's UI in actual windows with res..."
 role = "production"
 context_files = []

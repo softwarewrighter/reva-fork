@@ -3,7 +3,8 @@
 reva-fork's stand-in for CoSy's window. CoSy is reva-fork's largest IUP
 program, and its sources cannot be in this repository, so this package has a
 window of the same shape, written from scratch, for developing and testing
-how such windows are drawn (text cells today, real panes next).
+how such windows are drawn: with real panes in the page and the desktop app,
+as text cells at a terminal.
 
 ```text
 reva-desktop --package tests/workbench        then: workbench
@@ -25,4 +26,5 @@ Press F1 in the window for its keys. Running it from this folder writes
 | a file dialog that takes several files | the host's file picker |
 | a `CLOSE_CB` that ends the loop | closing with other windows open |
 
-The test is the golden `workbench`, driven by `tests/ui/workbench.ui`.
+The test is the golden `workbench`, driven by `tests/ui/workbench.ui`; the panes'
+is `components/web/crates/reva-web/test/panes.mjs`.

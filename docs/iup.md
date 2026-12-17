@@ -4,20 +4,48 @@ Reva's GUI library runs on reva-fork unchanged: dialogs, boxes, buttons,
 labels, text, menus and timers through IUP (`needs ui/gui`), and drawing
 on canvases through CD (`needs ui/cd`). There is no native IUP or CD
 underneath. reva-fork answers their C functions itself and draws the
-dialogs as a text user interface (TUI) of character cells, the same in
-every front end. CD canvases are painted in the browser and the desktop
-app.
+dialogs: in the browser and the desktop app as [windows with real text
+panes](#windows-and-panes), at a terminal as a text user interface (TUI)
+of character cells. CD canvases are painted in the browser and the
+desktop app.
 
 Try it: `needs ui/cd-demo cd-demo`
 ([live demo](https://softwarewrighter.github.io/reva-fork/?eval=needs%20ui/cd-demo%20cd-demo)).
 
 ![An IUP dialog with a CD canvas](../images/cd-demo.png)
 
+## Windows and panes
+
+In the browser and the desktop app a dialog is a window in the page. The
+program is unchanged and does not know; its keys work as before.
+
+| To | Do |
+|---|---|
+| resize a pane | drag the divider beside it (double-click: both the same size) |
+| change one pane's font size | Ctrl or Command with `+` or `-`, or Ctrl and the wheel; `0` puts it back |
+| stand the panes side by side, or stack them | the `◫` button |
+| move or resize the window | drag its title bar, or its right and bottom edges |
+| fill the page, or go back | the `⛶` button, or double-click the title bar |
+| go to another pane | click it, or Tab and Shift-Tab |
+| close the window | `×` |
+
+The pane with the keyboard has a coloured border and a blinking caret;
+the others keep a dim one. Scrollbars show only where the text does not
+fit. Sizes, fonts and arrangement are remembered in the browser, per
+package and per dialog.
+
+Ctrl-C copies; with nothing selected it stops a program that is running
+on, and does not close the window, as it does in cells.
+
+Dialogs with a canvas, a list, tabs, a matrix or a menu are still drawn
+as cells. For cells always, put `?dialogs=cells` in the URL or
+`"dialogs": "cells"` in the package's manifest.
+
 ## Where it runs
 
 | Front end | Dialogs | CD canvases | Timers |
 |---|---|---|---|
-| browser, live demo, `reva-serve` | yes, in place of the REPL while shown (Ctrl-C or `[×]` closes the top dialog) | yes | yes |
+| browser, live demo, `reva-serve` | yes, in place of the REPL while shown (`×` closes one; in cells Ctrl-C or `[×]`) | yes | yes |
 | desktop app | yes (the same page) | yes | yes |
 | CLI at a terminal | yes, full screen (Ctrl-C closes the top dialog) | the frame only | no |
 | CLI with `--ui-script FILE` | printed, events from FILE (tests) | the drawing as a list | scripted (`timer H`) |

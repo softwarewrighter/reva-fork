@@ -59,6 +59,9 @@ pub enum Event {
     /// A text element's caret put at a line and column, from 1 (a click
     /// into its text): IUP's CARET `"lin,col"`.
     Caret(Handle, u32, u32),
+    /// A text element's characters from one offset up to another selected,
+    /// the caret at the second (a drag over its text): IUP's SELECTIONPOS.
+    Select(Handle, u32, u32),
     /// A dialog's close box.
     Close(Handle),
     /// The renderer laid a canvas out at a width and height (pixels):
