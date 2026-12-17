@@ -1,0 +1,1 @@
+Editing in the panes: paste as one event and undo step, word motions and deletes, Mac Cmd/Option keys, Page Up/Down by the pane's lines (size event), Ctrl-X cut, font keys through the program (ZOOM change), composing caret, fill button removed; plus Mac test bundles under target/bundles.noindex. Saga: 094 layouts, 095 windows, 096 key aliases.

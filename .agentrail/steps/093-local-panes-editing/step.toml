@@ -1,8 +1,9 @@
 number = 93
 slug = "local-panes-editing"
-status = "pending"
+status = "completed"
 description = "Editing in the pane renderer (the user, 2026-12-16: CoSy's UI in actual windo..."
 role = "production"
 context_files = []
 created_at = "2026-12-16T14:34:08"
-commits = []
+completed_at = "2026-12-17T15:10:34"
+commits = ["6e834869166f3f05105a360c3e0dca15d14e1645"]
