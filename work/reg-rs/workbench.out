@@ -1,0 +1,424 @@
+Type  workbench  to open the window.
+ui< created 1 vbox
+ui< created 2 label
+ui< attr 2 TITLE =(nothing\srun\syet)
+ui< attr 2 EXPAND =HORIZONTAL
+ui< appended 1 2
+ui< created 3 label
+ui< attr 3 TITLE =Output
+ui< appended 1 3
+ui< created 4 multiline
+ui< attr 4 SIZE =300x48
+ui< attr 4 EXPAND =YES
+ui< attr 4 TIP =What\sthe\slast\sline\sprinted
+ui< appended 1 4
+ui< created 5 label
+ui< attr 5 TITLE =Notes
+ui< appended 1 5
+ui< created 6 multiline
+ui< attr 6 SIZE =300x64
+ui< attr 6 EXPAND =YES
+ui< attr 6 TIP =Lines\sto\srun
+ui< appended 1 6
+ui< created 7 label
+ui< attr 7 TITLE =Log
+ui< appended 1 7
+ui< created 8 multiline
+ui< attr 8 SIZE =300x48
+ui< attr 8 EXPAND =YES
+ui< attr 8 TIP =Every\sline\srun
+ui< appended 1 8
+ui< created 9 label
+ui< attr 9 TITLE =stack\s(0)
+ui< attr 9 EXPAND =HORIZONTAL
+ui< appended 1 9
+ui< created 10 hbox
+ui< created 11 button
+ui< attr 11 TITLE =Files
+ui< appended 10 11
+ui< created 12 button
+ui< attr 12 TITLE =Clear\sstack
+ui< appended 10 12
+ui< created 13 button
+ui< attr 13 TITLE =Print\stop
+ui< appended 10 13
+ui< created 14 button
+ui< attr 14 TITLE =Keep
+ui< appended 10 14
+ui< created 15 button
+ui< attr 15 TITLE =Help
+ui< appended 10 15
+ui< appended 1 10
+ui< created 16 dialog
+ui< appended 16 1
+ui< attr 16 TOPMOST =YES
+ui< attr 16 TITLE =Workbench
+ui< attr 6 VALUE =6\s7\s*\s.
+ui< attr 6 CARET =1,8
+ui< attr 6 SELECTION
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33
+ui< attr 6 CARET =2,9
+ui< attr 6 SELECTION
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars
+ui< attr 6 CARET =3,38
+ui< attr 6 SELECTION
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.
+ui< attr 6 CARET =4,4
+ui< attr 6 SELECTION
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\nnosuchword
+ui< attr 6 CARET =5,11
+ui< attr 6 SELECTION
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\nnosuchword\n5\sthrow
+ui< attr 6 CARET =6,8
+ui< attr 6 SELECTION
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\nnosuchword\n5\sthrow
+ui< attr 6 CARET =1,1
+ui< attr 6 SELECTION
+ui< attr 9 TITLE =stack\s(0)
+ui< shown 16 0 0 modeless
+ui< focus 4
+ui> focus 6
+ui< focus 6
+ui> key K_F6
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\nnosuchword\n5\sthrow
+ui< attr 6 CARET =1,8
+ui< attr 6 SELECTION =1,1:1,8
+ui< attr 2 TITLE =6\s7\s*\s.
+ui< attr 4 VALUE =42\s
+ui< attr 4 CARET =1,1
+ui< attr 4 SELECTION
+ui< attr 9 TITLE =stack\s(0)
+ui< attr 8 VALUE =6\s7\s*\s.
+ui< attr 8 CARET =1,8
+ui< attr 8 SELECTION
+ui> caret 6 2 1
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\nnosuchword\n5\sthrow
+ui< attr 6 CARET =2,1
+ui< attr 6 SELECTION
+ui> key K_F6
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\nnosuchword\n5\sthrow
+ui< attr 6 CARET =2,9
+ui< attr 6 SELECTION =2,1:2,9
+ui< attr 2 TITLE =11\s22\s33
+ui< attr 4 VALUE =
+ui< attr 4 CARET =1,1
+ui< attr 4 SELECTION
+ui< attr 9 TITLE =stack\s(3)\sB\s16\s21
+ui< attr 8 VALUE =6\s7\s*\s.\n11\s22\s33
+ui< attr 8 CARET =2,9
+ui< attr 8 SELECTION
+ui> key K_sF6
+ui< attr 2 TITLE =11\s22\s33
+ui< attr 4 VALUE =
+ui< attr 4 CARET =1,1
+ui< attr 4 SELECTION
+ui< attr 9 TITLE =stack\s(6)\sB\s16\s21\sB\s16\s21
+ui< attr 8 VALUE =6\s7\s*\s.\n11\s22\s33\n11\s22\s33
+ui< attr 8 CARET =3,9
+ui< attr 8 SELECTION
+ui> caret 6 3 1
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\nnosuchword\n5\sthrow
+ui< attr 6 CARET =3,1
+ui< attr 6 SELECTION
+ui> key K_F6
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\nnosuchword\n5\sthrow
+ui< attr 6 CARET =3,38
+ui< attr 6 SELECTION =3,1:3,38
+ui< attr 2 TITLE =:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars
+ui< attr 4 VALUE =************
+ui< attr 4 CARET =1,1
+ui< attr 4 SELECTION
+ui< attr 9 TITLE =stack\s(6)\sB\s16\s21\sB\s16\s21
+ui< attr 8 VALUE =6\s7\s*\s.\n11\s22\s33\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars
+ui< attr 8 CARET =4,38
+ui< attr 8 SELECTION
+ui| screen 84x34
+ui| ┌ Workbench ───────────────────────────────────────────────────────────────[×]┐
+ui| │: stars 0 do '* emit loop ;  12 stars                                        │
+ui| │Output                                                                       │
+ui| │┌───────────────────────────────────────────────────────────────────────────┐│
+ui| ││************                                                               ││
+ui| ││                                                                           ││
+ui| ││                                                                           ││
+ui| ││                                                                           ││
+ui| ││                                                                           ││
+ui| ││                                                                           ││
+ui| │└───────────────────────────────────────────────────────────────────────────┘│
+ui| │Notes                                                                        │
+ui| │┌───────────────────────────────────────────────────────────────────────────┐│
+ui| ││6 7 * .                                                                    ││
+ui| ││11 22 33                                                                   ││
+ui| ││: stars 0 do '* emit loop ;  12 stars                                      ││
+ui| ││+ .                                                                        ││
+ui| ││nosuchword                                                                 ││
+ui| ││5 throw                                                                    ││
+ui| ││                                                                           ││
+ui| ││                                                                           ││
+ui| │└───────────────────────────────────────────────────────────────────────────┘│
+ui| │Log                                                                          │
+ui| │┌───────────────────────────────────────────────────────────────────────────┐│
+ui| ││6 7 * .                                                                    ││
+ui| ││11 22 33                                                                   ││
+ui| ││11 22 33                                                                   ││
+ui| ││: stars 0 do '* emit loop ;  12 stars                                      ││
+ui| ││                                                                           ││
+ui| ││                                                                           ││
+ui| │└───────────────────────────────────────────────────────────────────────────┘│
+ui| │stack (6) B 16 21 B 16 21                                                    │
+ui| │[ Files ][ Clear stack ][ Print top ][ Keep ][ Help ]                        │
+ui| └─────────────────────────────────────────────────────────────────────────────┘
+ui| cursor 39,15
+ui> caret 6 4 1
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\nnosuchword\n5\sthrow
+ui< attr 6 CARET =4,1
+ui< attr 6 SELECTION
+ui> key K_F6
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\nnosuchword\n5\sthrow
+ui< attr 6 CARET =4,4
+ui< attr 6 SELECTION =4,1:4,4
+ui< attr 2 TITLE =+\s.
+ui< attr 4 VALUE =55\s
+ui< attr 4 CARET =1,1
+ui< attr 4 SELECTION
+ui< attr 9 TITLE =stack\s(4)\sB\s16\s21\sB
+ui< attr 8 VALUE =6\s7\s*\s.\n11\s22\s33\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.
+ui< attr 8 CARET =5,4
+ui< attr 8 SELECTION
+ui> key K_cF6
+ui< attr 2 TITLE =+\s.
+ui< attr 4 VALUE =44\s
+ui< attr 4 CARET =1,1
+ui< attr 4 SELECTION
+ui< attr 9 TITLE =stack\s(2)\sB\s16
+ui< attr 8 VALUE =6\s7\s*\s.\n11\s22\s33\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\n+\s.
+ui< attr 8 CARET =6,4
+ui< attr 8 SELECTION
+ui> key K_cF6
+ui< attr 2 TITLE =+\s.
+ui< attr 4 VALUE =33\s
+ui< attr 4 CARET =1,1
+ui< attr 4 SELECTION
+ui< attr 9 TITLE =stack\s(0)
+ui< attr 8 VALUE =6\s7\s*\s.\n11\s22\s33\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\n+\s.\n+\s.
+ui< attr 8 CARET =7,4
+ui< attr 8 SELECTION
+ui> key K_cF6
+ui< attr 2 TITLE =+\s.
+ui< attr 4 VALUE =0\s
+ui< attr 4 CARET =1,1
+ui< attr 4 SELECTION
+ui< attr 9 TITLE =stack\s(0)
+ui< attr 8 VALUE =6\s7\s*\s.\n11\s22\s33\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\n+\s.\n+\s.\n+\s.
+ui< attr 8 CARET =8,4
+ui< attr 8 SELECTION
+ui> caret 6 5 1
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\nnosuchword\n5\sthrow
+ui< attr 6 CARET =5,1
+ui< attr 6 SELECTION
+ui> key K_F6
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\nnosuchword\n5\sthrow
+ui< attr 6 CARET =5,11
+ui< attr 6 SELECTION =5,1:5,11
+ui< attr 2 TITLE =nosuchword
+ui< attr 4 VALUE =\nERROR:\sunknown\sword:\s\snosuchword\n...
+ui< attr 4 CARET =1,1
+ui< attr 4 SELECTION
+ui< attr 9 TITLE =stack\s(0)
+ui< attr 8 VALUE =6\s7\s*\s.\n11\s22\s33\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\n+\s.\n+\s.\n+\s.\nnosuchword
+ui< attr 8 CARET =9,11
+ui< attr 8 SELECTION
+ui> caret 6 6 1
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\nnosuchword\n5\sthrow
+ui< attr 6 CARET =6,1
+ui< attr 6 SELECTION
+ui> key K_F6
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\nnosuchword\n5\sthrow
+ui< attr 6 CARET =6,8
+ui< attr 6 SELECTION =6,1:6,8
+ui< attr 2 TITLE =5\sthrow
+ui< attr 4 VALUE =caught\s5\s
+ui< attr 4 CARET =1,1
+ui< attr 4 SELECTION
+ui< attr 9 TITLE =stack\s(0)
+ui< attr 8 VALUE =6\s7\s*\s.\n11\s22\s33\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\n+\s.\n+\s.\n+\s.\nnosuchword\n5\sthrow
+ui< attr 8 CARET =10,8
+ui< attr 8 SELECTION
+ui> key K_END
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\nnosuchword\n5\sthrow
+ui< attr 6 CARET =6,8
+ui< attr 6 SELECTION
+ui> key K_CR
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\nnosuchword\n5\sthrow\n
+ui< attr 6 CARET =7,1
+ui< attr 6 SELECTION
+ui> key 52
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\nnosuchword\n5\sthrow\n4
+ui< attr 6 CARET =7,2
+ui< attr 6 SELECTION
+ui> key 32
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\nnosuchword\n5\sthrow\n4\s
+ui< attr 6 CARET =7,3
+ui< attr 6 SELECTION
+ui> key 53
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\nnosuchword\n5\sthrow\n4\s5
+ui< attr 6 CARET =7,4
+ui< attr 6 SELECTION
+ui> key K_F6
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\nnosuchword\n5\sthrow\n4\s5
+ui< attr 6 CARET =7,4
+ui< attr 6 SELECTION =7,1:7,4
+ui< attr 2 TITLE =4\s5
+ui< attr 4 VALUE =
+ui< attr 4 CARET =1,1
+ui< attr 4 SELECTION
+ui< attr 9 TITLE =stack\s(2)\s4\s5
+ui< attr 8 VALUE =6\s7\s*\s.\n11\s22\s33\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\n+\s.\n+\s.\n+\s.\nnosuchword\n5\sthrow\n4\s5
+ui< attr 8 CARET =11,4
+ui< attr 8 SELECTION
+ui| screen 84x34
+ui| ┌ Workbench ───────────────────────────────────────────────────────────────[×]┐
+ui| │4 5                                                                          │
+ui| │Output                                                                       │
+ui| │┌───────────────────────────────────────────────────────────────────────────┐│
+ui| ││                                                                           ││
+ui| ││                                                                           ││
+ui| ││                                                                           ││
+ui| ││                                                                           ││
+ui| ││                                                                           ││
+ui| ││                                                                           ││
+ui| │└───────────────────────────────────────────────────────────────────────────┘│
+ui| │Notes                                                                        │
+ui| │┌───────────────────────────────────────────────────────────────────────────┐│
+ui| ││6 7 * .                                                                    ││
+ui| ││11 22 33                                                                   ││
+ui| ││: stars 0 do '* emit loop ;  12 stars                                      ││
+ui| ││+ .                                                                        ││
+ui| ││nosuchword                                                                 ││
+ui| ││5 throw                                                                    ││
+ui| ││4 5                                                                        ││
+ui| ││                                                                           ││
+ui| │└───────────────────────────────────────────────────────────────────────────┘│
+ui| │Log                                                                          │
+ui| │┌───────────────────────────────────────────────────────────────────────────┐│
+ui| ││+ .                                                                        ││
+ui| ││+ .                                                                        ││
+ui| ││+ .                                                                        ││
+ui| ││nosuchword                                                                 ││
+ui| ││5 throw                                                                    ││
+ui| ││4 5                                                                        ││
+ui| │└───────────────────────────────────────────────────────────────────────────┘│
+ui| │stack (2) 4 5                                                                │
+ui| │[ Files ][ Clear stack ][ Print top ][ Keep ][ Help ]                        │
+ui| └─────────────────────────────────────────────────────────────────────────────┘
+ui| cursor 5,19
+ui> click 13
+ui< attr 4 VALUE =5\s
+ui< attr 4 CARET =1,1
+ui< attr 4 SELECTION
+ui< attr 9 TITLE =stack\s(2)\s4\s5
+ui> click 12
+ui< attr 9 TITLE =stack\s(0)
+ui> click 11
+ui< file OPEN |  |  |  | YES
+ui> file /tmp/one.txt
+ui< created 17 filedlg
+ui< attr 17 DIALOGTYPE =OPEN
+ui< attr 17 MULTIPLEFILES =YES
+ui< attr 17 VALUE =/tmp/one.txt
+ui< attr 17 STATUS =0
+ui< attr 4 VALUE =/tmp/one.txt
+ui< attr 4 CARET =1,1
+ui< attr 4 SELECTION
+ui< destroyed 17
+ui> click 11
+ui< file OPEN |  |  |  | YES
+ui> cancel
+ui< created 18 filedlg
+ui< attr 18 DIALOGTYPE =OPEN
+ui< attr 18 MULTIPLEFILES =YES
+ui< attr 18 VALUE
+ui< attr 18 STATUS =-1
+ui< attr 4 VALUE =(no\sfile\schosen)
+ui< attr 4 CARET =1,1
+ui< attr 4 SELECTION
+ui< destroyed 18
+ui> key K_cS
+ui< attr 2 TITLE =saved\sworkbench.txt
+ui> key K_F1
+ui< attr 4 VALUE =F6\s\srun\sthe\scaret's\sline\s\s\s\s\s\s\sShift-F6\s\srun\sthe\sselection\nCtrl-F6\s\srun\sthe\slast\sline\sagain\nF8\s\skeep\sthe\soutput\sin\sa\swindow\sof\sits\sown\nCtrl-S\s\ssave\sthe\snotes\s\s\s\s\s\s\s\s\sF1\s\sthese\skeys
+ui< attr 4 CARET =1,1
+ui< attr 4 SELECTION
+ui> key K_F8
+ui< created 19 multiline
+ui< attr 19 SIZE =240x80
+ui< attr 19 EXPAND =YES
+ui< attr 19 VALUE =F6\s\srun\sthe\scaret's\sline\s\s\s\s\s\s\sShift-F6\s\srun\sthe\sselection\nCtrl-F6\s\srun\sthe\slast\sline\sagain\nF8\s\skeep\sthe\soutput\sin\sa\swindow\sof\sits\sown\nCtrl-S\s\ssave\sthe\snotes\s\s\s\s\s\s\s\s\sF1\s\sthese\skeys
+ui< attr 19 CARET =1,1
+ui< attr 19 SELECTION
+ui< created 20 dialog
+ui< appended 20 19
+ui< attr 20 TITLE =Output,\skept
+ui< shown 20 40 40 modeless
+ui< focus 19
+ui| screen 84x34
+ui| ┌ Workbench ───────────────────────────────────────────────────────────────[×]┐
+ui| │saved workbench.txt                                                          │
+ui| │Outp┌ Output, kept ─────────────────────────────────────────────[×]┐         │
+ui| │┌───│┌────────────────────────────────────────────────────────────┐│────────┐│
+ui| ││F6 ││F6  run the caret's line       Shift-F6  run the selection  ││        ││
+ui| ││Ctr││Ctrl-F6  run the last line again                            ││        ││
+ui| ││F8 ││F8  keep the output in a window of its own                  ││        ││
+ui| ││Ctr││Ctrl-S  save the notes         F1  these keys               ││        ││
+ui| ││   ││                                                            ││        ││
+ui| ││   ││                                                            ││        ││
+ui| │└───││                                                            ││────────┘│
+ui| │Note││                                                            ││         │
+ui| │┌───││                                                            ││────────┐│
+ui| ││6 7││                                                            ││        ││
+ui| ││11 │└────────────────────────────────────────────────────────────┘│        ││
+ui| ││: s└──────────────────────────────────────────────────────────────┘        ││
+ui| ││+ .                                                                        ││
+ui| ││nosuchword                                                                 ││
+ui| ││5 throw                                                                    ││
+ui| ││4 5                                                                        ││
+ui| ││                                                                           ││
+ui| │└───────────────────────────────────────────────────────────────────────────┘│
+ui| │Log                                                                          │
+ui| │┌───────────────────────────────────────────────────────────────────────────┐│
+ui| ││+ .                                                                        ││
+ui| ││+ .                                                                        ││
+ui| ││+ .                                                                        ││
+ui| ││nosuchword                                                                 ││
+ui| ││5 throw                                                                    ││
+ui| ││4 5                                                                        ││
+ui| │└───────────────────────────────────────────────────────────────────────────┘│
+ui| │stack (0)                                                                    │
+ui| │[ Files ][ Clear stack ][ Print top ][ Keep ][ Help ]                        │
+ui| └─────────────────────────────────────────────────────────────────────────────┘
+ui| cursor 7,4
+ui> close 20
+ui< hidden 20
+ui> click 14
+ui< detached 19
+ui< destroyed 19
+ui< destroyed 20
+ui< created 21 multiline
+ui< attr 21 SIZE =240x80
+ui< attr 21 EXPAND =YES
+ui< attr 21 VALUE =F6\s\srun\sthe\scaret's\sline\s\s\s\s\s\s\sShift-F6\s\srun\sthe\sselection\nCtrl-F6\s\srun\sthe\slast\sline\sagain\nF8\s\skeep\sthe\soutput\sin\sa\swindow\sof\sits\sown\nCtrl-S\s\ssave\sthe\snotes\s\s\s\s\s\s\s\s\sF1\s\sthese\skeys
+ui< attr 21 CARET =1,1
+ui< attr 21 SELECTION
+ui< created 22 dialog
+ui< appended 22 21
+ui< attr 22 TITLE =Output,\skept
+ui< shown 22 40 40 modeless
+ui< focus 21
+ui> close 16
+back, depth 0 ***
+6 7 * .
+11 22 33
+: stars 0 do '* emit loop ;  12 stars
++ .
+nosuchword
+5 throw
+4 5

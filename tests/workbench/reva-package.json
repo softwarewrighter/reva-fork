@@ -1,0 +1,16 @@
+{
+  "name": "Workbench",
+  "title": "Workbench",
+  "id": "workbench",
+  "icon": "icon.png",
+  "start": ["start.f"],
+  "files": ["workbench.f"],
+  "userFolder": "Workbench",
+  "canvas": "split",
+  "about": {
+    "name": "Workbench",
+    "version": "1.0.0",
+    "description": "reva-fork's test program for windows with several text panes",
+    "credits": ["Test package: reva-fork"]
+  }
+}
