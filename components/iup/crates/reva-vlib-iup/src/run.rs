@@ -106,6 +106,11 @@ reva_macros::machine_trait! {
             match answer {
                 HostAnswer::Reply(HostReply::Bytes(b)) => {
                     let line = String::from_utf8_lossy(&b).into_owned();
+                    // `paste =TEXT` (TEXT escaped as attribute values are)
+                    if let Some(text) = line.strip_prefix("paste =").and_then(reva_ui_base::codec::unescape) {
+                        self.ui.pasting = text;
+                        return Ok(Some(Event::Paste));
+                    }
                     decode_event(&line).map(Some).ok_or_else(|| Fault::Unavailable(format!("ui: not an event: {line}")))
                 }
                 HostAnswer::Unavailable(why) => Err(Fault::Unavailable(why)),

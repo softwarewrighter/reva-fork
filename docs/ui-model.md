@@ -132,7 +132,7 @@ and the programs run unchanged.
   the gate `IupLoop`, which sends the host the changes since the last time
   and asks for an event: the host call `ui` `wait`, bytes = the change
   lines, answered with one event line (`key K_F6`, `key 65`, `click 5`,
-  `focus 3`, `caret 3 2 5`, `select 3 0 5`, `close 1`). A host that answers later (the desktop's page)
+  `focus 3`, `caret 3 2 5`, `select 3 0 5`, `paste =a\sb`, `close 1`). A host that answers later (the desktop's page)
   pauses the VM there, as SQLite calls do. The loop ends when no dialog is
   shown (a popup's: when it is hidden) or a callback returns `CLOSE`; the
   `(call)` then returns 0.
@@ -227,7 +227,11 @@ cells.
   itself: keys go to the VM, whose callbacks and editing come first, and
   the new VALUE, CARET and SELECTION come back; the mouse's caret or
   selection goes there as `select H FROM TO` (characters from 0, IUP's
-  SELECTIONPOS). `test/panes.mjs` uses it in headless Chrome with real
+  SELECTIONPOS), a paste as `paste =TEXT` (escaped as attribute values;
+  one undo step, no key callbacks), and the columns and lines it shows as
+  `size H COLS LINES` (for Page Up and Down). Ctrl with `+`, `-` or `0`
+  that no callback takes comes back as a `ZOOM` change (`+`, `-`, `0`),
+  not kept as an attribute, so a program can have those keys. `test/panes.mjs` uses it in headless Chrome with real
   keys, clicks and drags (`PANES_PNG=DIR` saves pictures).
 - **A demo**: `notebook` (lib/ui/notebook, built in
   everywhere; examples/tui/notebook.f), a small notebook: Ctrl-J,

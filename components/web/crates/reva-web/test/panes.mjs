@@ -114,8 +114,11 @@ await withChrome("panes", async ({ dt, url }) => {
   check("F6 ran the caret's line", true);
 
   for (let i = 0; i < 4; i++) await key("=", 187, CTRL);
+  // they go to the program first and come back (a ZOOM change)
+  await until("the font keys", 'document.querySelector(".p-text textarea").style.fontSize === "18px"').catch(() => {});
   check("Ctrl-+ enlarges the focused pane only", (await panes()).map((q) => q.font), ["18px", "14px", "14px"]);
   await key("-", 189, CTRL);
+  await until("the font keys", 'document.querySelector(".p-text textarea").style.fontSize === "17px"').catch(() => {});
   check("Ctrl-- makes it smaller", (await panes())[0].font, "17px");
 
   p = await panes();
@@ -131,6 +134,32 @@ await withChrome("panes", async ({ dt, url }) => {
   await until("typing", '[...document.querySelectorAll(".p-text textarea")][2].value.includes("hello")');
   q = await panes();
   check("a click moves the keyboard, typing lands there", [q[2].on, q[0].text.includes("hello"), q[1].text.includes("hello")], [true, false, false]);
+  const log = () => ev('document.querySelectorAll(".p-text textarea")[2].value');
+  const sel = () => ev('(() => { const a = document.querySelectorAll(".p-text textarea")[2]; return [a.selectionStart, a.selectionEnd]; })()');
+  const settled = async () => { const v = await log(); await sleep(300); for (let i = 0; i < 20 && v !== (await log()); i++) await sleep(200); };
+  const before = await log();
+  await ev(`(() => { const d = new DataTransfer(); d.setData("text/plain", "one two\\nthree");
+    document.querySelectorAll(".p-text textarea")[2].dispatchEvent(new ClipboardEvent("paste", { clipboardData: d, bubbles: true, cancelable: true })); })()`);
+  await until("the paste", `document.querySelectorAll(".p-text textarea")[2].value.includes("one two\\nthree")`);
+  await key("z", 90, CTRL);
+  await settled();
+  check("a paste is one undo step", await log(), before);
+  await key("y", 89, CTRL);
+  await settled();
+  const pasted = await log();
+  check("and one redo", pasted.includes("one two\nthree"));
+  const end = (await sel())[0];
+  await key("ArrowLeft", 37, CTRL);
+  await settled();
+  check("Ctrl-Left: back a word", (await sel())[0], end - "three".length);
+  await key("ArrowLeft", 37, CTRL | SHIFT);
+  await settled();
+  const [s0, s1] = await sel();
+  check("with Shift it selects", [s1 - s0 > 0, pasted.slice(s0, s1)], [true, "two\n"]);
+  await key("Home", 36, CTRL);
+  await key("PageDown", 34);
+  await settled();
+  check("Page Down moves as far as the pane shows", (await log()).slice(0, (await sel())[0]).split("\n").length > 1);
   await key("Tab", 9, SHIFT);
   await until("Shift-Tab", 'document.querySelectorAll(".p-text")[1].classList.contains("on")');
   check("Shift-Tab goes to the pane before", true);
@@ -139,16 +168,16 @@ await withChrome("panes", async ({ dt, url }) => {
   q = await panes();
   check("side by side", q.every((r) => Math.abs(r.w - q[0].w) < 3 && r.h > 300));
   check("the keyboard stays in its pane", q.map((r) => r.on), [false, true, false]);
-  await click(".p-bar button", 1);
-  const before = await box(".p-window");
-  const [gx, gy] = await box(".p-se");
-  await drag(gx + 7, gy + 7, -120, -60);
-  const after = await box(".p-window");
-  check("a corner resizes the window", [after[2] - before[2], after[3] - before[3]], [-120, -60]);
+  check("the first window fills the page", (await box(".p-window"))[2] > 1100);
   await picture("side-by-side.png");
 
   await key("F8", 119);
   await until("a second window", 'document.querySelectorAll(".p-window").length === 2');
+  const was = await box(".p-window.top");
+  const [gx, gy] = await box(".p-window.top .p-se");
+  await drag(gx + 7, gy + 7, -120, -60);
+  const now = await box(".p-window.top");
+  check("a corner resizes a second window", [now[2] - was[2], now[3] - was[3]], [-120, -60]);
   await picture("two-windows.png");
   await click(".p-window.top .p-bar button:last-of-type");
   await until("its closing", 'document.querySelectorAll(".p-window").length === 1');
@@ -157,7 +186,8 @@ await withChrome("panes", async ({ dt, url }) => {
   await open();
   await until("the window again", 'document.querySelectorAll(".p-text textarea").length === 3');
   await sleep(200);
-  check("the layout is remembered", [await box(".p-window"), (await panes())[0].font], [after, "17px"]);
+  q = await panes();
+  check("the layout is remembered", [q[0].font, q[0].h === q[1].h && q[0].w < 500], ["17px", true]);
 
   await open("&dialogs=cells");
   await until("the cells", '!!document.querySelector(".tui")?.innerText.includes("Workbench")');

@@ -255,3 +255,40 @@ fn a_popup_loop_inside_the_main_loop() {
     ui.end_loop();
     assert_eq!(ui.loops, vec![Loop::Main]);
 }
+
+#[test]
+fn pasting_page_sizes_and_font_keys() {
+    let Tui {
+        mut ui,
+        dialog,
+        text,
+        ..
+    } = tui();
+    ui.show(dialog, 0, 0, false);
+    ui.pasting = "6 7 *\r\n.\tx".into();
+    assert_eq!(ui.event(Event::Paste), None, "no key callbacks for a paste");
+    assert_eq!(ui.get(text, "VALUE").as_deref(), Some("6 7 *\n.\tx"));
+    ui.event(Event::Key('Z' as u32 | reva_ui_base::keys::CTRL));
+    assert_eq!(
+        ui.get(text, "VALUE").as_deref(),
+        Some(""),
+        "a paste is one undo step"
+    );
+    assert_eq!(
+        ui.event(Event::Size(text, 40, 7)),
+        None,
+        "a text has no RESIZE_CB"
+    );
+    assert_eq!(ui.texts[&text].page, 7);
+    ui.set(text, "VALUE", Some("new"));
+    assert_eq!(ui.texts[&text].page, 7, "kept when the program sets VALUE");
+    ui.tree.take_changes();
+    ui.event(Event::Key('=' as u32 | reva_ui_base::keys::CTRL));
+    let zoom = Change::Attr {
+        handle: text,
+        name: "ZOOM".into(),
+        value: Some("+".into()),
+    };
+    assert_eq!(ui.tree.take_changes(), vec![zoom], "the renderer is told");
+    assert_eq!(ui.get(text, "ZOOM"), None, "and it is not kept");
+}

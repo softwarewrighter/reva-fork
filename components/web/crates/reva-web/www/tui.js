@@ -44,7 +44,6 @@ export class TuiPane {
       this.pane.append(root);
       this.panes = new Panes(root, {
         event: (line) => this.event(line),
-        paste: (text) => mod.paste(text),
         code: (...key) => mod.key_code(...key),
         busy: () => !this.waiter,
       }, this.name);
