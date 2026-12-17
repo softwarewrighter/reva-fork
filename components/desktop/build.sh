@@ -25,6 +25,7 @@ awk -v build="$stamp" '
     { print }' "$www/index.html" > "$here/dist/index.html"
 cp "$here/host.js" "$here/dist/host.js"
 rm -rf "$here/dist/ui" && cp -R "$www/ui" "$here/dist/ui"
+cp -R "$www/panes" "$here/dist/panes"
 cd "$here"
 mode="${1:-}"
 [[ $# -gt 0 ]] && shift

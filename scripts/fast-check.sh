@@ -64,10 +64,10 @@ if has '^(components/|src/|lib/|examples/|tests/|work/reg-rs/|docs/|scripts/|VER
     grep -E 'passed' target/fast-goldens.log || fail "goldens: no summary"
 fi
 
-if has '^(components/|src/|lib/|\.cargo/)'; then
+if has '^(components/|src/|lib/|\.cargo/|tests/workbench/)'; then
     step "the page: wasm build, node tests"
     scripts/build-web.sh >/dev/null || fail "build-web.sh"
-    for t in smoke lineedit ansi store about; do
+    for t in smoke lineedit ansi store about panes; do
         out=$(node "components/web/crates/reva-web/test/$t.mjs" 2>&1) || { tail -40 <<< "$out"; fail "web: test/$t.mjs"; }
     done
 fi

@@ -1,0 +1,1 @@
+Dialogs are windows with real text panes in the page (www/panes): dividers, a font size per pane, scrollbars when needed, visible caret, stacked or side by side, movable and resizable windows, layout remembered; cells stay for canvas/list/tabs/matrix/menu, ?dialogs=cells and the terminal. test/panes.mjs in both gates. Not tried: the desktop's webview, Safari, Firefox, CoSy.

@@ -81,7 +81,7 @@ fn text_attributes_as_gui_reads_them() {
         Some("1 2 +\n5 dup\n\nbye")
     );
     assert_eq!(ui.get(text, "LINECOUNT").as_deref(), Some("4"));
-    assert!(ui.set(text, "SELECTIONPOS", Some("0:5")));
+    ui.event(Event::Select(text, 0, 5));
     assert_eq!(ui.get(text, "SELECTEDTEXT").as_deref(), Some("1 2 +"));
     assert!(!ui.set(text, "CARET", Some("x")));
     assert_eq!(ui.get(text, "FONT"), None);

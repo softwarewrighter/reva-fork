@@ -132,7 +132,7 @@ and the programs run unchanged.
   the gate `IupLoop`, which sends the host the changes since the last time
   and asks for an event: the host call `ui` `wait`, bytes = the change
   lines, answered with one event line (`key K_F6`, `key 65`, `click 5`,
-  `focus 3`, `caret 3 2 5`, `close 1`). A host that answers later (the desktop's page)
+  `focus 3`, `caret 3 2 5`, `select 3 0 5`, `close 1`). A host that answers later (the desktop's page)
   pauses the VM there, as SQLite calls do. The loop ends when no dialog is
   shown (a popup's: when it is hidden) or a callback returns `CLOSE`; the
   `(call)` then returns 0.
@@ -215,6 +215,20 @@ cells.
   arrive after each run slice (the `reva_ui_take` export, the "tui" UI
   channel). The desktop app shows the same page, so the same TUI. File
   dialogs are answered "cancelled" there for now.
+- **Windows with real text panes** (`www/panes/`, plain modules, no
+  build): the page's other renderer, shown unless the page asks for cells
+  (`?dialogs=cells`, the manifest's `dialogs`) or a dialog has a kind it
+  does not draw. `tui.js` gives both the same changes. `model.js` is
+  the copy of the model, without the DOM: what expands, and how a box
+  divides (each child that expands along it is a pane, with the label
+  just before it). `tiles.js` has the dividers, `frame.js` the window,
+  `text.js` a text pane, `widgets.js` the rest, `memory.js` the layout
+  kept in `localStorage`. A text pane is a `<textarea>` that never edits
+  itself: keys go to the VM, whose callbacks and editing come first, and
+  the new VALUE, CARET and SELECTION come back; the mouse's caret or
+  selection goes there as `select H FROM TO` (characters from 0, IUP's
+  SELECTIONPOS). `test/panes.mjs` uses it in headless Chrome with real
+  keys, clicks and drags (`PANES_PNG=DIR` saves pictures).
 - **A demo**: `notebook` (lib/ui/notebook, built in
   everywhere; examples/tui/notebook.f), a small notebook: Ctrl-J,
   Ctrl-X Ctrl-E, F6 or (in the page) Cmd-Enter evaluates the line under

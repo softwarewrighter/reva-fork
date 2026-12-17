@@ -56,6 +56,13 @@ pub fn reset() {
     redraw();
 }
 
+/// The IUP code of the key the browser calls `key`, for the pane renderer
+/// (www/panes), which takes the keys itself; `None`: not a key of IUP's.
+#[wasm_bindgen]
+pub fn key_code(key: &str, shift: bool, ctrl: bool, alt: bool) -> Option<u32> {
+    crate::keys::key_code(key, shift, ctrl, alt)
+}
+
 /// Type `text` into the focused element (a paste the page caught).
 #[wasm_bindgen]
 pub fn paste(text: &str) {
