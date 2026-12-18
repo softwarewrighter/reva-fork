@@ -19,11 +19,16 @@
 // File dialogs are answered "cancelled" for now.
 
 import { Panes } from "./panes/panes.js";
+import { menubar } from "./panes/menubar.js";
 
 export class TuiPane {
-  /** `cells`: dialogs as cells only; `name`: whose window layout to keep. */
-  constructor(pane, { cells = false, name } = {}) {
+  /**
+   * `cells`: dialogs as cells only; `name`: whose window layout to keep;
+   * `onMenu(f)`: the host has its own Layout menu and calls `f(action)`.
+   */
+  constructor(pane, { cells = false, name, onMenu } = {}) {
     this.pane = pane;
+    this.onMenu = onMenu;
     this.cells = cells;
     this.name = name;
     this.queue = [];
@@ -40,8 +45,13 @@ export class TuiPane {
     this.screen = this.pane.querySelector(".tui-root");
     mod.mount(this.screen, (line) => this.event(line));
     if (!this.cells) {
+      const wrap = Object.assign(document.createElement("div"), { id: "panes-wrap" });
       const root = Object.assign(document.createElement("div"), { id: "panes-root" });
-      this.pane.append(root);
+      // the Layout menu: the desktop app's own, else the page's
+      if (this.onMenu) this.onMenu((action) => this.panes?.menu(action));
+      else wrap.append(menubar((action) => this.panes?.menu(action)));
+      wrap.append(root);
+      this.pane.append(wrap);
       this.panes = new Panes(root, {
         event: (line) => this.event(line),
         code: (...key) => mod.key_code(...key),

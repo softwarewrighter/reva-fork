@@ -23,7 +23,10 @@ program is unchanged and does not know; its keys work as before.
 |---|---|
 | resize a pane | drag the divider beside it (double-click: both the same size) |
 | change one pane's font size | Ctrl or Command with `+` or `-`, or Ctrl and the wheel; `0` puts it back (unless the program uses those keys) |
-| stand the panes side by side, or stack them | the `◫` button |
+| arrange the panes | the **Layout** menu: stacked, side by side, two over one wide, one beside two, or the program's layout |
+| move a pane | drag it by its label onto another pane: onto an edge it goes there, onto the middle the two swap |
+| rotate the panes, or swap one with the next | Layout, Rotate the panes; Layout, Swap with the next pane (the pane you were typing in) |
+| change every pane's font size | Layout, Larger, Smaller or Normal text, every pane |
 | move or resize a second window | drag its title bar, or its right and bottom edges (the first fills the page: resize the app's window or the browser's) |
 | go to another pane | click it, or Tab and Shift-Tab |
 | close the window | `×` |
@@ -48,7 +51,12 @@ editing.
 The pane with the keyboard has a coloured border and a blinking caret;
 the others keep a dim one. Scrollbars show only where the text does not
 fit. Sizes, fonts and arrangement are remembered in the browser, per
-package and per dialog.
+package and per dialog. The program never knows: it still has its one
+dialog, laid out its way.
+
+The Layout menu is in the menu bar above the windows in the browser; in
+the desktop app it is one of the app's own menus (on a Mac, in the menu
+bar at the top of the screen).
 
 Ctrl-C copies; with nothing selected it stops a program that is running
 on, and does not close the window, as it does in cells.

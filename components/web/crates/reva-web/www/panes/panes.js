@@ -10,6 +10,8 @@ import { TextPane } from "./text.js";
 import { tileBox } from "./tiles.js";
 import { Frame } from "./frame.js";
 import { widget } from "./widgets.js";
+import { draggable } from "./drag.js";
+import { fits, leaves, next, place, preset, program, rotate, swap } from "./layout.js";
 
 const ZOOM = { "+": 1, "-": -1, 0: 0 };
 const MAC = /Mac|iPhone|iPad/.test(navigator.platform);
@@ -44,8 +46,12 @@ export class Panes {
 
   reset() {
     this.model = new Model();
-    this.views = new Map(); // handle → { el, sync(), focus()?, pane? }
+    this.views = new Map();
+    this.leaf?.clear();
+    this.boxes?.clear(); // handle → { el, sync(), focus()?, pane? }
     this.frames = new Map(); // dialog's handle → Frame
+    this.leaf = new Map(); // a pane's handle → { box, i }: its box and number there
+    this.boxes = new Map(); // a tiled box's handle → { tree, own, key, d }
     this.lastText = null;
     this.root.replaceChildren();
   }
@@ -115,11 +121,6 @@ export class Panes {
     const saved = this.memory.get(n);
     const frame = new Frame(this.root, {
       close: () => this.send(`close ${n.h}`),
-      arrange: () => {
-        this.memory.set(n, { turned: !this.memory.get(n).turned });
-        this.fill(n, frame);
-        this.refocus();
-      },
       changed: (state) => this.memory.set(n, { frame: state }),
       front: () => this.front(n.h),
     });
@@ -147,9 +148,7 @@ export class Panes {
 
   /** (Re)build a dialog's inside; text panes keep their elements. */
   fill(n, frame) {
-    this.tiled = false;
     frame.body.replaceChildren(...n.kids.map((k) => this.build(k, n, "y")));
-    frame.arrange.hidden = !this.tiled;
     const { fonts = {} } = this.memory.get(n);
     this.model.texts(n).forEach((t, i) => this.views.get(t.h).pane.setFont(fonts[i]));
     const sync = (k) => { this.views.get(k.h)?.sync(); k.kids.forEach(sync); };
@@ -201,27 +200,71 @@ export class Panes {
       el.append(...n.kids.map((k) => this.build(k, n, axis)));
       return el;
     }
-    this.tiled = true;
-    const d = this.model.dialogOf(n), saved = this.memory.get(d);
-    const row = (axis === "x") !== !!saved.turned;
-    const key = `${this.model.path(n)}${row ? "x" : "y"}`;
+    const d = this.model.dialogOf(n), key = this.model.path(n);
     const sizes = t.groups.map((g) => userSize(g.pane)[axis === "x" ? 0 : 1]);
-    const known = sizes.filter(Boolean), mean = known.reduce((a, b) => a + b, 0) / known.length || 1;
-    const groups = t.groups.map((g, i) => {
+    const known = sizes.filter(Boolean), mean = known.reduce((x, y) => x + y, 0) / known.length || 1;
+    const own = program(t.groups.length, axis === "x", sizes.map((z) => z ?? mean));
+    const saved = this.memory.get(d).layouts?.[key];
+    const tree = fits(saved, t.groups.length) ? saved : own;
+    const made = t.groups.map((g, i) => {
       const tile = document.createElement("div");
       tile.className = "p-col";
+      Object.assign(tile.dataset, { leaf: i, box: `${d.h}:${key}` });
       tile.append(...g.labels.map((k) => this.build(k, n, "y")), this.build(g.pane, n, "y"));
       // a pane fills its tile, whichever way the tiles stand
       tile.lastChild.style.flex = "1 1 0px";
       tile.lastChild.style.alignSelf = "stretch";
-      return { el: tile, size: saved.sizes?.[key]?.[i] ?? (row === (axis === "x") ? sizes[i] ?? mean : 1) };
+      this.leaf.set(g.pane.h, { box: n, i });
+      const handle = g.labels.length ? tile.firstChild : tile.insertBefore(Object.assign(document.createElement("div"), { className: "p-grip-bar" }), tile.firstChild);
+      draggable(handle, tile, (from, to, side) => this.arrange(n, (tr) => place(tr, from, to, side)));
+      return tile;
     });
-    el.append(
-      ...t.before.map((k) => this.build(k, n, axis)),
-      tileBox(groups, row, (s) => this.memory.set(d, { sizes: { ...this.memory.get(d).sizes, [key]: s } })),
-      ...t.after.map((k) => this.build(k, n, axis)),
-    );
+    this.boxes.set(n.h, { tree, own, key, d });
+    const draw = (node) => typeof node === "number" ? made[node]
+      : tileBox(node.kids.map((k, i) => ({ el: draw(k), size: node.sizes?.[i] ?? 1 })), node.row, (z) => {
+        node.sizes = z;
+        this.memory.set(d, { layouts: { ...this.memory.get(d).layouts, [key]: tree } });
+      });
+    el.append(...t.before.map((k) => this.build(k, n, axis)), draw(tree), ...t.after.map((k) => this.build(k, n, axis)));
     return el;
+  }
+
+  /** Arrange box `n`'s panes anew: `change(tree)` gives the new tree. */
+  arrange(n, change) {
+    const b = this.boxes.get(n.h);
+    if (!b) return;
+    const tree = change(b.tree);
+    this.memory.set(b.d, { layouts: { ...this.memory.get(b.d).layouts, [b.key]: tree } });
+    this.fill(b.d, this.frames.get(b.d.h));
+    this.refocus();
+  }
+
+  /**
+   * A menu's action (menubar.js, the desktop app's menu) for the panes of
+   * the dialog last typed in, else the one on top.
+   */
+  menu(action) {
+    const last = this.model.nodes.get(this.lastText);
+    const d = (last && this.frames.has(this.model.dialogOf(last)?.h) ? this.model.dialogOf(last) : null)
+      ?? this.model.nodes.get(this.model.top());
+    if (!d) return;
+    if (action.startsWith("font")) {
+      const way = { "font+": 1, "font-": -1, font0: 0 }[action];
+      for (const t of this.model.texts(d)) this.views.get(t.h)?.pane?.zoom(way);
+      return;
+    }
+    // the box of the pane last typed in, else the dialog's first with panes
+    const at = this.leaf.get(last?.h);
+    const h = at && this.boxes.get(at.box.h)?.d === d ? at.box.h : [...this.boxes].find(([, b]) => b.d === d)?.[0];
+    const box = this.model.nodes.get(h);
+    if (!box) return;
+    const i = at?.box === box ? at.i : leaves(this.boxes.get(h).tree)[0];
+    this.arrange(box, (tree) => {
+      if (action === "program") return this.boxes.get(box.h).own;
+      if (action === "rotate") return rotate(tree);
+      if (action === "swap") return swap(tree, i, next(tree, i));
+      return preset(action, leaves(tree));
+    });
   }
 
   /** A key pressed in a pane or on a button, by its browser name. */
