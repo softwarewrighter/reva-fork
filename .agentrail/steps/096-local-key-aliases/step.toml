@@ -1,8 +1,0 @@
-number = 96
-slug = "local-key-aliases"
-status = "pending"
-description = "Home-row alternatives to the function keys (the user, 2026-12-17: an Emacs us..."
-role = "production"
-context_files = []
-created_at = "2026-12-17T14:18:03"
-commits = []

@@ -22,6 +22,9 @@ impl Ui {
         if self.text_event(event) {
             return None;
         }
+        if let Some(done) = self.alias(event) {
+            return done;
+        }
         match event {
             Event::Key(code) => {
                 let target = self.focus.or_else(|| self.shown.last().copied())?;
@@ -49,7 +52,11 @@ impl Ui {
             Event::Timer(h) if self.get(h, "RUN").as_deref() == Some("YES") => {
                 self.call(h, "ACTION_CB", vec![], event)
             }
-            Event::Timer(_) | Event::Caret(..) | Event::Select(..) | Event::Paste => None,
+            Event::Timer(_)
+            | Event::Caret(..)
+            | Event::Select(..)
+            | Event::Paste
+            | Event::Keymap => None,
         }
     }
 

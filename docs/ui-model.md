@@ -238,6 +238,13 @@ cells.
   that no callback takes comes back as a `ZOOM` change (`+`, `-`, `0`),
   not kept as an attribute, so a program can have those keys. `test/panes.mjs` uses it in headless Chrome with real
   keys, clicks and drags (`PANES_PNG=DIR` saves pictures).
+- **Key aliases** (reva-ui's `keymap` and `keytable`): a prefix (`C-o`)
+  and the keys after it stand for the keys programs bind (`C-o 6` is
+  F6) and for the mark keys; in the model, so every host has them. A
+  chord a program binds itself is the program's. A renderer replaces the
+  table with `keymap =TEXT` (one line per alias); `C-o ?` comes back as a
+  `COMMAND` change (`keys`), not kept, and the page opens its Keys
+  dialog (`www/panes/keys.js`).
 - **A demo**: `notebook` (lib/ui/notebook, built in
   everywhere; examples/tui/notebook.f), a small notebook: Ctrl-J,
   Ctrl-X Ctrl-E, F6 or (in the page) Cmd-Enter evaluates the line under

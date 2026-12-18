@@ -85,6 +85,7 @@ export async function loadPackage(dir, { base = globalThis.location?.href, fetch
     image: plainPath(m.image) ? new URL(m.image, root).href : undefined,
     canvas: typeof m.canvas === "string" ? m.canvas : undefined,
     dialogs: typeof m.dialogs === "string" ? m.dialogs : undefined,
+    keys: Array.isArray(m.keys) && m.keys.every((l) => typeof l === "string") ? m.keys.join("\n") : undefined,
     id: packageId(m),
     about: packageAbout(m),
     hint: typeof m.hint === "string" && m.hint.length < 500 ? m.hint : undefined,

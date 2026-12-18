@@ -4,7 +4,8 @@ use reva_ui_base::keys::{
     BS, CR, CTRL, DEL, DOWN, END, HOME, LEFT, PGDN, PGUP, RIGHT, SHIFT, UP, printable,
 };
 
-use crate::text::{Motion, Text};
+use crate::pos::{line_bounds, line_col, paragraph};
+use crate::text::{Mark, Motion, Text};
 
 /// Emacs keys (as the REPL's line editor has them): Ctrl and a letter, and
 /// the key it stands for.  Ctrl-K, kill to the end of the line, is apart.
@@ -69,7 +70,7 @@ impl Text {
         let page = if self.page == 0 { 10 } else { self.page };
         let motion = motion(code, page);
         match (motion, code) {
-            (Some(m), _) => self.move_caret(m, shift),
+            (Some(m), _) => self.move_caret(m, shift || self.marking),
             (None, BS) => self.delete(false),
             (None, DEL) => self.delete(true),
             (None, c) if self.cut(c) => {}
@@ -97,5 +98,20 @@ impl Text {
         }
         self.delete(true);
         true
+    }
+
+    /// A mark key (see [`Mark`]).
+    pub fn mark(&mut self, what: Mark) {
+        let (a, b) = match what {
+            Mark::Set => (self.caret, self.caret),
+            Mark::Exchange => (self.caret, self.anchor.unwrap_or(self.caret)),
+            Mark::Line => line_bounds(&self.chars, line_col(&self.chars, self.caret).0),
+            Mark::Paragraph => paragraph(&self.chars, self.caret),
+            Mark::All => (0, self.chars.len()),
+            Mark::Cancel => (self.caret, self.caret),
+        };
+        self.select(a, b);
+        self.marking = matches!(what, Mark::Set | Mark::Exchange);
+        self.typing = false;
     }
 }

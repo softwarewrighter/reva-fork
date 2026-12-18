@@ -232,6 +232,37 @@ await withChrome("panes", async ({ dt, url }) => {
   check("Layout, Larger text, every pane", (await panes()).map((r) => r.font), ["18px", "15px", "15px"]);
   await picture("layouts.png");
 
+  // the alternate keys: C-o 6 is F6; C-o ? lists them; another prefix
+  await click(".p-text", 1);
+  const logLength = async () => (await ev('document.querySelectorAll(".p-text textarea")[2].value.length'));
+  let logWas = await logLength();
+  await key("o", 79, CTRL);
+  await key("6", 54, 0, "6");
+  await until("C-o 6", `document.querySelectorAll(".p-text textarea")[2].value.length > ${logWas}`).catch(() => {});
+  check("C-o 6 runs a line, as F6", (await logLength()) > logWas);
+  await key("o", 79, CTRL);
+  await key("?", 191, SHIFT, "?");
+  await until("the Keys dialog", '!!document.querySelector("dialog.p-keys")?.open').catch(() => {});
+  check("C-o ? lists the keys", await ev('document.querySelector("dialog.p-keys")?.open && document.querySelector("dialog.p-keys").innerText.includes("F6, or Shift-F6")'));
+  await click("dialog.p-keys p button");
+  await key("\\", 220, CTRL);
+  check("the prefix set by pressing it", await ev('[document.querySelector("dialog.p-keys p button").textContent, document.querySelector("dialog.p-keys .p-warn").textContent]'), ["C-\\", ""]);
+  await click("dialog.p-keys p button");
+  await key("x", 88, CTRL);
+  check("a clash is named", (await ev('document.querySelector("dialog.p-keys .p-warn").textContent')).includes("cut"));
+  await click("dialog.p-keys p button");
+  await key("\\", 220, CTRL);
+  await ev('document.querySelector("dialog.p-keys").close()');
+  await click(".p-text", 1);
+  logWas = await logLength();
+  await key("\\", 220, CTRL);
+  await key("6", 54, 0, "6");
+  await until("C-\\ 6", `document.querySelectorAll(".p-text textarea")[2].value.length > ${logWas}`).catch(() => {});
+  check("the new prefix works", (await logLength()) > logWas);
+  await picture("keys.png");
+  await ev('[...document.querySelectorAll("dialog.p-keys button")].find((b) => b.textContent.startsWith("Back"))?.click()');
+  check("back to the defaults", await ev('localStorage.getItem("reva:workbench:keys")?.startsWith("prefix C-o")'));
+
   await open("&dialogs=cells");
   await until("the cells", '!!document.querySelector(".tui")?.innerText.includes("Workbench")');
   check("?dialogs=cells draws characters", await ev('document.querySelectorAll(".p-window").length'), 0);

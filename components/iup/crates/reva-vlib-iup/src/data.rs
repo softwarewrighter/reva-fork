@@ -57,6 +57,7 @@ pub fn encode_event(event: &Event) -> String {
         Event::Size(h, w, ht) => format!("size {h} {w} {ht}"),
         Event::Timer(h) => format!("timer {h}"),
         Event::Paste => "paste".into(),
+        Event::Keymap => "keymap".into(),
     }
 }
 
