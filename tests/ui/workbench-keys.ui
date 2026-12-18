@@ -1,0 +1,43 @@
+# tests/workbench driven only by the alternate keys (reva-ui's key aliases):
+# no function key is pressed.  Handles: 4 Output, 6 Notes, 8 Log, 16 the
+# window.
+focus 6
+# C-o 6 is F6: the first line runs (42), and is selected
+key K_cO
+type 6
+# C-o e with the selection: Shift-F6, the same line again
+key K_cO
+type e
+# the second line by C-o e with no selection: F6
+caret 6 2 1
+key K_cO
+type e
+# C-o c 6 is Ctrl-F6: once more
+key K_cO
+type c6
+# C-o a too
+key K_cO
+type a
+# the mark: C-SPC, two words, then C-o x and C-g
+caret 6 1 1
+key K_cSP
+key K_cF
+key K_cF
+key K_cO
+type x
+key K_cG
+# C-o l selects the line, C-o e runs it (Shift-F6)
+key K_cO
+type l
+key K_cO
+type e
+# C-o ? asks for the list (a COMMAND change); C-o 1 is F1, the help
+key K_cO
+type ?
+key K_cO
+type 1
+screen 84x34
+# C-o C-o: a real C-o (the program has none: nothing)
+key K_cO
+key K_cO
+close 16

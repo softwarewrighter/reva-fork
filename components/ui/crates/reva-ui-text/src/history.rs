@@ -24,6 +24,7 @@ impl Text {
         }
         self.redo.clear();
         self.typing = typing;
+        self.marking = false;
         let n = new.len();
         self.chars.splice(a..b, new);
         self.select(a + n, a + n);

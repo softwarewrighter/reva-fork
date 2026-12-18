@@ -9,6 +9,7 @@ import { Memory } from "./memory.js";
 import { TextPane } from "./text.js";
 import { tileBox } from "./tiles.js";
 import { Frame } from "./frame.js";
+import { Keys } from "./keys.js";
 import { widget } from "./widgets.js";
 import { draggable } from "./drag.js";
 import { fits, leaves, next, place, preset, program, rotate, swap } from "./layout.js";
@@ -34,17 +35,20 @@ function macKey(e) {
 
 export class Panes {
   /**
-   * `root`: the element to draw in.  `on`: { event(line),
+   * `root`: the element to draw in.  `on`: { event(line), keys (the package's key table, text),
    * code(key, shift, ctrl, alt), busy() }.  `name`: whose layout to keep.
    */
   constructor(root, on, name) {
     this.root = root;
     this.on = on;
     this.memory = new Memory(name);
+    this.keys = new Keys(name, (text) => this.send(`keymap =${escape(text)}`), on.keys);
     this.reset();
   }
 
   reset() {
+    // a restarted VM has the default keys again: the person's go back
+    if (this.model && this.keys.text !== this.keys.sent) this.keys.send(this.keys.text);
     this.model = new Model();
     this.views = new Map();
     this.leaf?.clear();
@@ -65,10 +69,12 @@ export class Panes {
     const { model } = this, dirty = new Set(), shaped = new Set();
     let focus = false;
     const zooms = [];
+    let asked = false; // the Keys dialog (C-o ?, the model's COMMAND change)
     model.apply(text, {
-      attr: (n, name) => (name === "ZOOM" ? zooms.push(n) : dirty.add(n)),
+      attr: (n, name) => (name === "ZOOM" ? zooms.push(n) : name === "COMMAND" ? (asked = true) : dirty.add(n)),
       shape: (n) => shaped.add(n),
     });
+    if (asked) this.keys.open();
     // the font keys no program callback took (reva-ui's ZOOM change)
     for (const n of zooms) (this.views.get(n.h)?.pane ?? this.views.get(this.lastText)?.pane)?.zoom(ZOOM[n.attrs.get("ZOOM")] ?? 0);
     focus = /^focus /m.test(text);
@@ -247,6 +253,7 @@ export class Panes {
     const last = this.model.nodes.get(this.lastText);
     const d = (last && this.frames.has(this.model.dialogOf(last)?.h) ? this.model.dialogOf(last) : null)
       ?? this.model.nodes.get(this.model.top());
+    if (action === "keys") return this.keys.open();
     if (!d) return;
     if (action.startsWith("font")) {
       const way = { "font+": 1, "font-": -1, font0: 0 }[action];

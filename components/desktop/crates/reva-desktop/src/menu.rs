@@ -21,6 +21,8 @@ const LAYOUT: &[(&str, &str)] = &[
     ("Larger text, every pane", "font+"),
     ("Smaller text, every pane", "font-"),
     ("Normal text, every pane", "font0"),
+    ("-", ""),
+    ("Keys…", "keys"),
 ];
 
 /// The app's menus with the Layout menu added; its items to the page.

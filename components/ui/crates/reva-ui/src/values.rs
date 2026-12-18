@@ -50,7 +50,7 @@ impl Ui {
     }
 
     /// An event about a text's own state: its caret or selection put,
-    /// text pasted into the focused one (`pasting`), the lines it shows
+    /// text pasted into the focused one (`carried`), the lines it shows
     /// (`Size`: its Page Up and Down).  False for other events.
     pub(crate) fn text_event(&mut self, event: Event) -> bool {
         match event {
@@ -62,7 +62,7 @@ impl Ui {
                 }
             }
             Event::Paste => {
-                let text = std::mem::take(&mut self.pasting)
+                let text = std::mem::take(&mut self.carried)
                     .replace("\r\n", "\n")
                     .replace('\r', "\n");
                 if let Some(f) = self.focus.filter(|f| self.texts.contains_key(f)) {
@@ -125,6 +125,8 @@ fn set_text(t: &mut Text, name: &str, v: &str) -> Option<bool> {
         }
         _ => return None,
     };
+    // the caret or the selection put (a click, a drag, the program): no mark
+    t.marking = false;
     Some(range.map(|(a, b)| t.select(a, b)).is_some())
 }
 

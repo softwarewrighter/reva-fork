@@ -26,5 +26,7 @@ Press F1 in the window for its keys. Running it from this folder writes
 | a file dialog that takes several files | the host's file picker |
 | a `CLOSE_CB` that ends the loop | closing with other windows open |
 
-The test is the golden `workbench`, driven by `tests/ui/workbench.ui`; the panes'
+The test is the golden `workbench`, driven by `tests/ui/workbench.ui`,
+and `workbench-keys` (`tests/ui/workbench-keys.ui`), the same with the
+alternate keys only (C-o 6 and the rest); the panes'
 is `components/web/crates/reva-web/test/panes.mjs`.
