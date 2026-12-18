@@ -1,0 +1,8 @@
+number = 98
+slug = "local-catch-source"
+status = "pending"
+description = "Bug (found 2026-12-16 with tests/workbench): catch does not restore the inter..."
+role = "production"
+context_files = []
+created_at = "2026-12-16T15:22:53"
+commits = []
