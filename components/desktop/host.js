@@ -38,6 +38,8 @@ export async function hostSetup() {
     // the open package's manifest keys for the About dialog (about.js)
     package: s.package ?? undefined,
     // links (About) open in the system browser, not in this window
+    // the Layout menu (menu.rs): its item's action to the page
+    onMenu: (f) => globalThis.__TAURI__.event.listen("reva-menu", (e) => f(e.payload)),
     openUrl: (url) => invoke("open_url", { url }).catch(report),
     // SQLite for lib/db/sqlite: the VM's host calls, answered natively
     // (crates/reva-desktop/src/sql.rs) as { int }, { bytes } or { error }

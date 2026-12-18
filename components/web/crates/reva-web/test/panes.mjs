@@ -11,6 +11,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { withChrome } from "./chrome.mjs";
 import { Model, charsBefore, expands, offsetOf, tiles, userSize } from "../www/panes/model.js";
+import { fits, leaves, place, preset, program, rotate, swap } from "../www/panes/layout.js";
 
 let failed = 0;
 const check = (what, got, want = true) => {
@@ -52,6 +53,22 @@ m.apply("created 9 canvas\nappended 1 9");
 check("a canvas is for the cells", m.drawable(), false);
 check("offset of 2,3", offsetOf("a😀b\nsecond", "2,3"), 7);
 check("characters, not UTF-16 units", charsBefore("a😀b", 3), 2);
+
+// Arrangements: trees of rows and columns over panes 0 .. n-1.
+const own = program(3, false);
+check("the program's: stacked, in order", [own.row, leaves(own)], [false, [0, 1, 2]]);
+const over = preset("over", [0, 1, 2]);
+check("two over one wide", [over.row, over.kids[0].row, leaves(over.kids[0]), over.kids[1]], [false, true, [0, 1], 2]);
+check("one beside two", leaves(preset("beside", [2, 0, 1])), [2, 0, 1]);
+check("rotate: each one place on", leaves(rotate(own)), [2, 0, 1]);
+check("swap", leaves(swap(own, 0, 2)), [2, 1, 0]);
+const moved = place(over, 2, 0, "right");
+check("onto an edge: beside it, the rest closing up", [moved.row, leaves(moved)], [true, [0, 2, 1]]);
+check("its space shared", moved.sizes.slice(0, 2), [0.5, 0.5]);
+const split = place(own, 2, 1, "left");
+check("across the way: the two in a part of their own", [leaves(split), split.kids[1].row, leaves(split.kids[1])], [[0, 2, 1], true, [2, 1]]);
+check("onto the middle: they swap", leaves(place(own, 0, 2, "middle")), [2, 1, 0]);
+check("a saved arrangement is checked", [fits(over, 3), fits(over, 4), fits({ row: true, kids: [0, 0, 1] }, 3), fits("junk", 3)], [true, false, false, false]);
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), "../../../../..");
 const sleep = (ms) => new Promise((ok) => setTimeout(ok, ms));
@@ -164,7 +181,12 @@ await withChrome("panes", async ({ dt, url }) => {
   await until("Shift-Tab", 'document.querySelectorAll(".p-text")[1].classList.contains("on")');
   check("Shift-Tab goes to the pane before", true);
 
-  await click(".p-bar button", 0);
+  const menu = async (action) => {
+    await click(".p-menu > button");
+    await click(`.p-items [data-action="${action}"]`);
+    await sleep(200);
+  };
+  await menu("side");
   q = await panes();
   check("side by side", q.every((r) => Math.abs(r.w - q[0].w) < 3 && r.h > 300));
   check("the keyboard stays in its pane", q.map((r) => r.on), [false, true, false]);
@@ -188,6 +210,27 @@ await withChrome("panes", async ({ dt, url }) => {
   await sleep(200);
   q = await panes();
   check("the layout is remembered", [q[0].font, q[0].h === q[1].h && q[0].w < 500], ["17px", true]);
+
+  // where each pane stands: [x, y, width] by its number in the program
+  const places = async () => JSON.parse(await ev(`JSON.stringify([...document.querySelectorAll("[data-leaf]")]
+    .sort((a, b) => a.dataset.leaf - b.dataset.leaf).map((t) => { const r = t.getBoundingClientRect(); return [r.x, r.y, r.width].map(Math.round); }))`));
+  await menu("over");
+  let at = await places();
+  check("Layout, Two over one wide", [at[0][1] === at[1][1], at[0][0] < at[1][0], at[2][1] > at[0][1], at[2][2] > at[0][2] * 1.8], [true, true, true, true]);
+  const [hx, hy] = await box('[data-leaf="2"] .p-handle');
+  const [tx, ty, tw, th] = await box('[data-leaf="0"]');
+  await drag(hx + 10, hy + 5, tx + tw - 8 - hx - 10, ty + th / 2 - hy - 5);
+  at = await places();
+  check("dragged onto Output's right edge, Log stands between", [at[0][0] < at[2][0], at[2][0] < at[1][0], at[0][1] === at[2][1]], [true, true, true]);
+  await menu("rotate");
+  at = await places();
+  check("Layout, Rotate", [at[1][0] < at[0][0], at[0][0] < at[2][0]], [true, true]);
+  await menu("program");
+  at = await places();
+  check("Layout, The program's layout", [at[0][1] < at[1][1], at[1][1] < at[2][1]], [true, true]);
+  await menu("font+");
+  check("Layout, Larger text, every pane", (await panes()).map((r) => r.font), ["18px", "15px", "15px"]);
+  await picture("layouts.png");
 
   await open("&dialogs=cells");
   await until("the cells", '!!document.querySelector(".tui")?.innerText.includes("Workbench")');

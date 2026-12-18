@@ -223,7 +223,12 @@ cells.
   divides (each child that expands along it is a pane, with the label
   just before it). `tiles.js` has the dividers, `frame.js` the window,
   `text.js` a text pane, `widgets.js` the rest, `memory.js` the layout
-  kept in `localStorage`. A text pane is a `<textarea>` that never edits
+  kept in `localStorage`. `layout.js` is a box's arrangement as the person
+  made it: a tree of rows and columns over its panes (presets, rotate,
+  swap, a pane put at another's edge), drawn by `tiles.js`; `drag.js`
+  drags a pane by its label; `menubar.js` is the Layout menu, which the
+  desktop app has as its own menu (reva-desktop's `menu.rs`, the
+  `reva-menu` event). A text pane is a `<textarea>` that never edits
   itself: keys go to the VM, whose callbacks and editing come first, and
   the new VALUE, CARET and SELECTION come back; the mouse's caret or
   selection goes there as `select H FROM TO` (characters from 0, IUP's

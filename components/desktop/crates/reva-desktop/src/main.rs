@@ -43,6 +43,7 @@ use reva_desktop_user::install::{about_package, bundle_resources, installed_pack
 
 mod commands;
 mod console;
+mod menu;
 mod sql;
 mod windows;
 
@@ -131,6 +132,7 @@ fn build(
                 w = w.icon(tauri::image::Image::new_owned(rgba, width, height))?;
             }
             w.build()?;
+            menu::add(app)?;
             Ok(())
         })
         .build(context)

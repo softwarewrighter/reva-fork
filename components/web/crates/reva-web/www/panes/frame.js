@@ -1,12 +1,13 @@
 // frame.js — a dialog's window in the page: the first fills the page (the
 // app's own window is resized), the others have a title bar to move them
-// by and edges to resize them by; buttons arrange the panes or close.
+// by and edges to resize them by; a button closes.  (The panes are
+// arranged from the menus: menubar.js, the desktop app's own.)
 // Double-clicking the title bar fills the page, or goes back.  (The desktop's own windows: step local-panes-desktop.)
 
 const LEAST_W = 240, LEAST_H = 140;
 
 export class Frame {
-  /** `on`: { close(), arrange(), changed(state), front() }. */
+  /** `on`: { close(), changed(state), front() }. */
   constructor(area, on) {
     this.area = area;
     this.on = on;
@@ -19,9 +20,8 @@ export class Frame {
       b.addEventListener("click", f);
       return b;
     };
-    this.arrange = button("◫", "Panes side by side or stacked", () => on.arrange());
     this.close = button("×", "Close", () => on.close());
-    this.bar = make("p-bar", this.title, this.arrange, this.close);
+    this.bar = make("p-bar", this.title, this.close);
     this.body = make("p-body");
     this.el = make("p-window", this.bar, this.body);
     for (const edge of ["e", "s", "se"]) {

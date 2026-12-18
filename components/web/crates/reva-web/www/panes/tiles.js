@@ -24,7 +24,8 @@ export function tileBox(groups, row, onSizes) {
     d.className = "p-divider";
     d.setAttribute("role", "separator");
     d.title = "Drag to resize the panes beside it; double-click: the same size";
-    const length = (g) => (row ? g.el.offsetWidth : g.el.offsetHeight);
+    // fractions of a pixel too, so the panes not dragged keep their size exactly
+    const length = (g) => { const r = g.el.getBoundingClientRect(); return row ? r.width : r.height; };
     d.addEventListener("dblclick", () => {
       a.size = b.size = (a.size + b.size) / 2;
       set(a); set(b);
