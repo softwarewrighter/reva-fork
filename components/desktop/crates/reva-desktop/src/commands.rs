@@ -14,6 +14,8 @@ pub struct Start {
     #[serde(flatten)]
     session: Session,
     files: Vec<(String, String)>,
+    /// The person's key settings (the Keys dialog's table), if saved.
+    keys: Option<String>,
 }
 
 /// The session and the folder's files, for the page to start with.
@@ -22,7 +24,12 @@ pub fn session(state: tauri::State<'_, Mutex<State>>) -> Start {
     let st = state.lock().unwrap();
     let mut session = st.session.clone();
     let files = layered(st.base.as_deref(), &st.root, &mut session.notes);
-    Start { session, files }
+    let keys = crate::keys::keys_file().and_then(|f| fs::read_to_string(f).ok());
+    Start {
+        session,
+        files,
+        keys,
+    }
 }
 
 /// The saved image to start from, as raw bytes (an ArrayBuffer in the

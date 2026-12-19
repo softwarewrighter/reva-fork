@@ -1,7 +1,8 @@
 // keys.js — the Keys dialog: the alternate keys (reva-ui's key aliases)
 // listed beside the keys they stand for, and the settings: another
 // prefix, the table as text, back to the defaults.  Kept in the page's
-// storage per package; sent to the VM as a `keymap =TABLE` event, so the
+// storage per package and, in the desktop app, in the file the terminal
+// reads too (reva-ui-base's keys_file), which comes first; sent to the VM as a `keymap =TABLE` event, so the
 // model (components/ui, keytable.rs) does the work in every host.
 
 /** The default table, as reva-ui's Keymap::default makes it. */
@@ -58,20 +59,26 @@ function rows(text) {
 const make = (tag, props = {}, ...kids) => { const e = Object.assign(document.createElement(tag), props); e.append(...kids); return e; };
 
 export class Keys {
-  /** `name`: whose keys (the package); `send(text)`: the table to the VM. */
-  constructor(name, send, fallback) {
+  /**
+   * `name`: whose keys (the package); `send(text)`: the table to the VM;
+   * `package`: the manifest's table; `saved`, `save(text)`: the host's.
+   */
+  constructor(name, send, { package: fallback, saved: file, save } = {}) {
+    this.keep = save;
     this.key = `reva:${name || "reva"}:keys`;
     this.send = (text) => { this.sent = text; send(text); };
     this.sent = defaults();
     let saved = null;
     try { saved = localStorage.getItem(this.key); } catch { /* none */ }
+    saved = file?.trim() ? file : saved;
     this.text = saved ?? fallback ?? defaults();
-    if (saved || fallback) send(this.text);
+    if (saved || fallback) this.send(this.text);
   }
 
   save(text) {
     this.text = text;
     try { localStorage.setItem(this.key, text); } catch { /* this visit only */ }
+    this.keep?.(text);
     this.send(text);
     this.fill();
   }

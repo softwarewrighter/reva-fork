@@ -12,7 +12,7 @@ use reva_ui_base::keys::pasted;
 use reva_ui_layout::geom::Size;
 use reva_ui_paint::paint::{click, paint};
 
-use crate::keys::{is_quit, key_code};
+use crate::keys::{is_quit, key_code, keymap_line};
 use crate::screen::draw;
 use crate::term::UiTerm;
 
@@ -108,6 +108,11 @@ impl UiTerm {
         }
         self.active = true;
         self.shown = None;
+        // the person's keys (the desktop app's Keys dialog), once
+        if !std::mem::replace(&mut self.keyed, true) {
+            let file = reva_ui_base::keys::keys_file(|n| std::env::var(n).ok());
+            self.pending.extend(keymap_line(file.as_deref()));
+        }
         Ok(())
     }
 

@@ -43,6 +43,7 @@ use reva_desktop_user::install::{about_package, bundle_resources, installed_pack
 
 mod commands;
 mod console;
+mod keys;
 mod menu;
 mod sql;
 mod windows;
@@ -109,6 +110,7 @@ fn build(
             commands::write_file,
             commands::remove_file,
             commands::print,
+            keys::save_keys,
             windows::open_window,
             windows::open_url,
             commands::halt,

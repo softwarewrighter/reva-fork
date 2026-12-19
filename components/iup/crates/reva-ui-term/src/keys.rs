@@ -45,3 +45,13 @@ pub fn is_quit(k: &KeyEvent) -> bool {
         && k.code == KeyCode::Char('c')
         && k.modifiers.contains(KeyModifiers::CONTROL)
 }
+
+/// The person's key settings as the event line that gives them to the
+/// model (`keymap =TABLE`), from the file the desktop app's Keys dialog
+/// writes ([`reva_ui_base::keys::keys_file`]); `None` with no file, or an
+/// empty one: the default keys.
+pub fn keymap_line(file: Option<&std::path::Path>) -> Option<String> {
+    let text = std::fs::read_to_string(file?).ok()?;
+    let text = text.trim();
+    (!text.is_empty()).then(|| format!("keymap ={}", reva_ui_base::codec::escape(text)))
+}

@@ -120,3 +120,34 @@ fn pasted_line_breaks_are_one_enter_each() {
         assert_eq!(pasted(text), want, "{text:?}");
     }
 }
+
+#[test]
+fn where_the_key_settings_are_kept() {
+    use reva_ui_base::keys::keys_file;
+    use std::path::PathBuf;
+    let env = |vars: &'static [(&'static str, &'static str)]| {
+        move |n: &str| {
+            vars.iter()
+                .find(|(k, _)| *k == n)
+                .map(|(_, v)| v.to_string())
+        }
+    };
+    assert_eq!(
+        keys_file(env(&[("REVA_KEYS", "/k"), ("HOME", "/h")])),
+        Some(PathBuf::from("/k"))
+    );
+    assert_eq!(keys_file(env(&[])), None, "no home");
+    let home = keys_file(env(&[("HOME", "/h"), ("APPDATA", "/a"), ("REVA_KEYS", "")])).unwrap();
+    let want = if cfg!(windows) {
+        "/a/reva-fork/keys"
+    } else if cfg!(target_os = "macos") {
+        "/h/Library/Application Support/reva-fork/keys"
+    } else {
+        "/h/.config/reva-fork/keys"
+    };
+    assert_eq!(home, PathBuf::from(want));
+    if !cfg!(windows) && !cfg!(target_os = "macos") {
+        let xdg = keys_file(env(&[("HOME", "/h"), ("XDG_CONFIG_HOME", "/x")]));
+        assert_eq!(xdg, Some(PathBuf::from("/x/reva-fork/keys")));
+    }
+}

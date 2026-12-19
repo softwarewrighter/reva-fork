@@ -35,14 +35,14 @@ function macKey(e) {
 
 export class Panes {
   /**
-   * `root`: the element to draw in.  `on`: { event(line), keys (the package's key table, text),
+   * `root`: the element to draw in.  `on`: { event(line), keys ({ package, saved, save }: keys.js),
    * code(key, shift, ctrl, alt), busy() }.  `name`: whose layout to keep.
    */
   constructor(root, on, name) {
     this.root = root;
     this.on = on;
     this.memory = new Memory(name);
-    this.keys = new Keys(name, (text) => this.send(`keymap =${escape(text)}`), on.keys);
+    this.keys = new Keys(name, (text) => this.send(`keymap =${escape(text)}`), on.keys ?? {});
     this.reset();
   }
 

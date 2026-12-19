@@ -90,9 +90,21 @@ The **Keys** dialog (the page's Keys button, Layout → Keys… in the
 desktop app, or `C-o ?`) lists them all and changes them: press a new
 prefix (`C-\`, `C-]`, `C-x`, ...; it warns when the chord is taken
 there, as `C-x` is cut on Windows and Linux), edit the table, or go back
-to the defaults. The choice is kept per package. A package can give its
-own table in its manifest (`"keys"`, the table's lines). The terminal has
-the default keys for now (step local-keys-terminal).
+to the defaults. A package can give its own table in its manifest
+(`"keys"`, the table's lines); the person's choice comes first.
+
+Where the choice is kept:
+
+- **The desktop app** writes it to a file the terminal reads too, so one
+  change applies in both: `reva-fork/keys` in the user's config folder
+  (macOS `~/Library/Application Support/reva-fork/keys`, Linux
+  `$XDG_CONFIG_HOME/reva-fork/keys` or `~/.config/reva-fork/keys`,
+  Windows `%APPDATA%\reva-fork\keys`; `REVA_KEYS` names another file).
+  It holds the table as text and can be edited by hand.
+- **reva's full-screen dialogs** in a terminal read that file when the
+  first dialog opens. The terminal has no Keys dialog: `C-o ?` does
+  nothing there.
+- **A browser** keeps it in the page's storage, per package.
 
 Ctrl-C copies; with nothing selected it stops a program that is running
 on, and does not close the window, as it does in cells.
