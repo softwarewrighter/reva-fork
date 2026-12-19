@@ -1,6 +1,6 @@
 profile = "default"
-content_hash = "ccec47f9fba16062"
-updated_at = "2026-11-17T09:02:02"
+content_hash = "63d461cdbc3afbee"
+updated_at = "2026-12-18T19:45:20"
 targets = [
     "CLAUDE.md",
     "AGENTS.md",

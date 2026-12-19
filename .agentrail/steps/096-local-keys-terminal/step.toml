@@ -1,6 +1,6 @@
 number = 96
 slug = "local-keys-terminal"
-status = "pending"
+status = "in-progress"
 description = "The terminal (reva's full-screen dialogs) reads the person's key settings (th..."
 role = "production"
 context_files = []
