@@ -13,6 +13,7 @@ version, `chore` bookkeeping (saga records, branch syncs).
 
 ## 2026-12-19
 
+- 12:09 `chore` Step local-keys-terminal complete (saga record): fast-check ok.
 - 11:55 `feat` One key settings file for the desktop app and the terminal (step 096 local-keys-terminal). The desktop app's Keys dialog writes its table to reva-fork/keys in the user's config folder (macOS ~/Library/Application Support, Linux $XDG_CONFIG_HOME or ~/.config, Windows %APPDATA%; REVA_KEYS names another file; reva-ui-base's keys_file) and reads it at start, before the page's storage. reva's full-screen dialogs in a terminal read it when the first dialog opens and give it to the model as `keymap =TABLE` (reva-ui-term's keymap_line). The browser keeps its own. Tests: keys_file per platform, keymap_line with a file; golden workbench-keys gains a table with the prefix C-x. docs/iup.md.
 
 ## 2026-12-18
