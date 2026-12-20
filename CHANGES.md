@@ -13,6 +13,7 @@ version, `chore` bookkeeping (saga records, branch syncs).
 
 ## 2026-12-19
 
+- 16:36 `chore` Step 098 local-workbench-run-any-pane closed (saga record; done while step 097 is in progress).
 - 13:28 `feat` Workbench runs a line from any pane (step 098 local-workbench-run-any-pane; the user: highlight and run a line from the Log): F6, Shift-F6 and so C-o e run the caret's line or the selection of the pane the key is pressed in, Notes or the Log; in the Output, which has the keyboard first, still Notes' (a pair of run words per pane: a callback gets its element on the machine stack, as IUP's C does, not on Forth's). Its help says so. Golden workbench-keys runs a line from the Log both ways; workbench gains the help line. `plan`: the step inserted after 097.
 - 12:09 `chore` Step local-keys-terminal complete (saga record): fast-check ok.
 - 11:55 `feat` One key settings file for the desktop app and the terminal (step 096 local-keys-terminal). The desktop app's Keys dialog writes its table to reva-fork/keys in the user's config folder (macOS ~/Library/Application Support, Linux $XDG_CONFIG_HOME or ~/.config, Windows %APPDATA%; REVA_KEYS names another file; reva-ui-base's keys_file) and reads it at start, before the page's storage. reva's full-screen dialogs in a terminal read it when the first dialog opens and give it to the model as `keymap =TABLE` (reva-ui-term's keymap_line). The browser keeps its own. Tests: keys_file per platform, keymap_line with a file; golden workbench-keys gains a table with the prefix C-x. docs/iup.md.
