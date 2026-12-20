@@ -67,12 +67,20 @@ variable wb-src   variable wb-in   variable wb-tp
 | the callback returned.
 : wb-later-run ( -- )  { wb-run-line gui-default } add-callback gui-default ;
 
-: wb-caret-line ( -- a n )  wb-notes @ caret-y? line-text? rot drop ;
-: wb-selection ( -- a n )  wb-notes @ selected-text? rot drop ;
+| F6 and Shift-F6 run the caret's line or the selection of the pane the
+| key was pressed in, Notes or the Log (a variable holding it); in the
+| Output (which has the keyboard first) they run Notes'.
+: wb-caret-line ( pane -- a n )  @ caret-y? line-text? rot drop ;
+: wb-selection ( pane -- a n )  @ selected-text? rot drop ;
 : wb-take ( a n -- )  255 min wb-line place ;
+: wb-caret-of ( pane -- )  wb-caret-line wb-take wb-later-run ;
+: wb-selection-of ( pane -- )
+  wb-selection dup 0if 2drop gui-default ;then wb-take wb-later-run ;
 
-: wb-run-caret  wb-caret-line wb-take wb-later-run ;
-: wb-run-selection  wb-selection dup 0if 2drop gui-default ;then wb-take wb-later-run ;
+: wb-run-caret  wb-notes wb-caret-of ;
+: wb-run-selection  wb-notes wb-selection-of ;
+: wb-log-caret  wb-log wb-caret-of ;
+: wb-log-selection  wb-log wb-selection-of ;
 : wb-run-again  wb-later-run ;
 
 | ---- Notes, kept in workbench.txt ------------------------------------
@@ -112,6 +120,7 @@ variable wb-src   variable wb-in   variable wb-tp
   destroy gui-default ;
 : wb-.keys ( -- )
   ." F6  run the caret's line       Shift-F6  run the selection" cr
+  ." (in Notes or the Log: its caret's line or its selection)" cr
   ." Ctrl-F6  run the last line again" cr
   ." F8  keep the output in a window of its own" cr
   ." Ctrl-S  save the notes         F1  these keys" cr
@@ -127,6 +136,9 @@ variable wb-src   variable wb-in   variable wb-tp
   ['] wb-run-again z" K_cF6" set-callback
   ['] wb-open-second z" K_F8" set-callback
   ['] wb-save z" K_cS" set-callback ;
+| F6 and Shift-F6 of the Log
+: wb-runs ( handle caret-xt selection-xt -- handle )
+  >r z" K_F6" set-callback  r> z" K_sF6" set-callback ;
 
 : wb-clear ( ... -- )  wb-depth dup 0 > if 0 do drop loop ;then drop ;
 : wb-button ( parent a n xt -- parent )  >r button[ r> action ]w ;
@@ -145,7 +157,8 @@ variable wb-src   variable wb-in   variable wb-tp
     " Notes" label[ ]w
     editbox[ " 300x64" size expand  " Lines to run" tip  wb-keys dup wb-notes ! ]w
     " Log" label[ ]w
-    editbox[ " 300x48" size expand  " Every line run" tip  wb-keys dup wb-log ! ]w
+    editbox[ " 300x48" size expand  " Every line run" tip  wb-keys
+      ['] wb-log-caret ['] wb-log-selection wb-runs  dup wb-log ! ]w
     " stack (0)" label[ expand-horizontal dup wb-stack ! ]w
     hbox[ wb-buttons ]w
   ]d " Workbench" title

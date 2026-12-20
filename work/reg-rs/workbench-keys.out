@@ -185,7 +185,7 @@ ui> key 63
 ui< attr 6 COMMAND =keys
 ui> key K_cO
 ui> key 49
-ui< attr 4 VALUE =F6\s\srun\sthe\scaret's\sline\s\s\s\s\s\s\sShift-F6\s\srun\sthe\sselection\nCtrl-F6\s\srun\sthe\slast\sline\sagain\nF8\s\skeep\sthe\soutput\sin\sa\swindow\sof\sits\sown\nCtrl-S\s\ssave\sthe\snotes\s\s\s\s\s\s\s\s\sF1\s\sthese\skeys\nWithout\sfunction\skeys:\sC-o\s6\sis\sF6,\sC-o\ss\s6\sShift-F6,\sC-o\sc\s6\sCtrl-F6,\nC-o\se\sruns\sthe\sline\sor\sthe\sselection,\sC-o\s?\slists\sthem\sall
+ui< attr 4 VALUE =F6\s\srun\sthe\scaret's\sline\s\s\s\s\s\s\sShift-F6\s\srun\sthe\sselection\n(in\sNotes\sor\sthe\sLog:\sits\scaret's\sline\sor\sits\sselection)\nCtrl-F6\s\srun\sthe\slast\sline\sagain\nF8\s\skeep\sthe\soutput\sin\sa\swindow\sof\sits\sown\nCtrl-S\s\ssave\sthe\snotes\s\s\s\s\s\s\s\s\sF1\s\sthese\skeys\nWithout\sfunction\skeys:\sC-o\s6\sis\sF6,\sC-o\ss\s6\sShift-F6,\sC-o\sc\s6\sCtrl-F6,\nC-o\se\sruns\sthe\sline\sor\sthe\sselection,\sC-o\s?\slists\sthem\sall
 ui< attr 4 CARET =1,1
 ui< attr 4 SELECTION
 ui| screen 84x34
@@ -194,11 +194,11 @@ ui| │6 7 * .                                                                  
 ui| │Output                                                                       │
 ui| │┌───────────────────────────────────────────────────────────────────────────┐│
 ui| ││F6  run the caret's line       Shift-F6  run the selection                 ││
+ui| ││(in Notes or the Log: its caret's line or its selection)                   ││
 ui| ││Ctrl-F6  run the last line again                                           ││
 ui| ││F8  keep the output in a window of its own                                 ││
 ui| ││Ctrl-S  save the notes         F1  these keys                              ││
 ui| ││Without function keys: C-o 6 is F6, C-o s 6 Shift-F6, C-o c 6 Ctrl-F6,     ││
-ui| ││C-o e runs the line or the selection, C-o ? lists them all                 ││
 ui| │└───────────────────────────────────────────────────────────────────────────┘│
 ui| │Notes                                                                        │
 ui| │┌───────────────────────────────────────────────────────────────────────────┐│
@@ -226,6 +226,40 @@ ui| └────────────────────────�
 ui| cursor 9,13
 ui> key K_cO
 ui> key K_cO
+ui> focus 8
+ui< focus 8
+ui> select 8 0 7
+ui< attr 8 VALUE =6\s7\s*\s.\n6\s7\s*\s.\n11\s22\s33\n11\s22\s33\n11\s22\s33\n6\s7\s*\s.
+ui< attr 8 CARET =1,8
+ui< attr 8 SELECTION =1,1:1,8
+ui> key K_cO
+ui> key 101
+ui< attr 2 TITLE =6\s7\s*\s.
+ui< attr 4 VALUE =42\s
+ui< attr 4 CARET =1,1
+ui< attr 4 SELECTION
+ui< attr 9 TITLE =stack\s(9)\sB\s16\s21\sB\s16\s21\sB\s16\s21
+ui< attr 8 VALUE =6\s7\s*\s.\n6\s7\s*\s.\n11\s22\s33\n11\s22\s33\n11\s22\s33\n6\s7\s*\s.\n6\s7\s*\s.
+ui< attr 8 CARET =7,8
+ui< attr 8 SELECTION
+ui> caret 8 2 1
+ui< attr 8 VALUE =6\s7\s*\s.\n6\s7\s*\s.\n11\s22\s33\n11\s22\s33\n11\s22\s33\n6\s7\s*\s.\n6\s7\s*\s.
+ui< attr 8 CARET =2,1
+ui< attr 8 SELECTION
+ui> key K_F6
+ui< attr 8 VALUE =6\s7\s*\s.\n6\s7\s*\s.\n11\s22\s33\n11\s22\s33\n11\s22\s33\n6\s7\s*\s.\n6\s7\s*\s.
+ui< attr 8 CARET =2,8
+ui< attr 8 SELECTION =2,1:2,8
+ui< attr 2 TITLE =6\s7\s*\s.
+ui< attr 4 VALUE =42\s
+ui< attr 4 CARET =1,1
+ui< attr 4 SELECTION
+ui< attr 9 TITLE =stack\s(9)\sB\s16\s21\sB\s16\s21\sB\s16\s21
+ui< attr 8 VALUE =6\s7\s*\s.\n6\s7\s*\s.\n11\s22\s33\n11\s22\s33\n11\s22\s33\n6\s7\s*\s.\n6\s7\s*\s.\n6\s7\s*\s.
+ui< attr 8 CARET =8,8
+ui< attr 8 SELECTION
+ui> focus 6
+ui< focus 6
 ui> keymap =prefix\sC-x\nr\sF6
 ui> caret 6 1 1
 ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\nnosuchword\n5\sthrow
@@ -241,8 +275,8 @@ ui< attr 4 VALUE =42\s
 ui< attr 4 CARET =1,1
 ui< attr 4 SELECTION
 ui< attr 9 TITLE =stack\s(9)\sB\s16\s21\sB\s16\s21\sB\s16\s21
-ui< attr 8 VALUE =6\s7\s*\s.\n6\s7\s*\s.\n11\s22\s33\n11\s22\s33\n11\s22\s33\n6\s7\s*\s.\n6\s7\s*\s.
-ui< attr 8 CARET =7,8
+ui< attr 8 VALUE =6\s7\s*\s.\n6\s7\s*\s.\n11\s22\s33\n11\s22\s33\n11\s22\s33\n6\s7\s*\s.\n6\s7\s*\s.\n6\s7\s*\s.\n6\s7\s*\s.
+ui< attr 8 CARET =9,8
 ui< attr 8 SELECTION
 ui> close 16
 back, depth 9 

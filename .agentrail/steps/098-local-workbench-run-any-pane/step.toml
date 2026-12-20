@@ -1,0 +1,8 @@
+number = 98
+slug = "local-workbench-run-any-pane"
+status = "pending"
+description = "Feature (the user, 2026-12-19): highlight and run a line from the Log pane. W..."
+role = "production"
+context_files = []
+created_at = "2026-12-19T12:10:17"
+commits = []
