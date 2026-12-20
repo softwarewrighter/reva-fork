@@ -20,11 +20,12 @@ export function draggable(handle, tile, drop) {
   handle.classList.add("p-handle");
   handle.title ||= "Drag onto another pane: its edge puts this pane there, its middle swaps them";
   handle.addEventListener("pointerdown", (e) => {
+    const doc = handle.ownerDocument, win = doc.defaultView; // a pane in a window of its own
     if (e.button !== 0) return;
     const x0 = e.clientX, y0 = e.clientY;
     let shade = null, target = null;
     const find = (m) => {
-      const under = document.elementsFromPoint(m.clientX, m.clientY).find((el) => el.dataset?.leaf !== undefined
+      const under = doc.elementsFromPoint(m.clientX, m.clientY).find((el) => el.dataset?.leaf !== undefined
         && el.dataset.box === tile.dataset.box && el !== tile);
       if (!under) return null;
       return { el: under, part: part(under.getBoundingClientRect(), m.clientX, m.clientY) };
@@ -32,9 +33,9 @@ export function draggable(handle, tile, drop) {
     const move = (m) => {
       if (!shade && Math.abs(m.clientX - x0) + Math.abs(m.clientY - y0) < 6) return;
       if (!shade) {
-        shade = Object.assign(document.createElement("div"), { className: "p-shade" });
-        document.body.append(shade);
-        document.body.classList.add("p-dragging");
+        shade = Object.assign(doc.createElement("div"), { className: "p-shade" });
+        doc.body.append(shade);
+        doc.body.classList.add("p-dragging");
         handle.setPointerCapture(e.pointerId);
       }
       target = find(m);
@@ -47,10 +48,10 @@ export function draggable(handle, tile, drop) {
       removeEventListener("pointermove", move);
       if (!shade) return;
       shade.remove();
-      document.body.classList.remove("p-dragging");
+      doc.body.classList.remove("p-dragging");
       if (target) drop(Number(tile.dataset.leaf), Number(target.el.dataset.leaf), target.part);
     };
-    addEventListener("pointermove", move);
-    addEventListener("pointerup", up, { once: true });
+    win.addEventListener("pointermove", move);
+    win.addEventListener("pointerup", up, { once: true });
   });
 }

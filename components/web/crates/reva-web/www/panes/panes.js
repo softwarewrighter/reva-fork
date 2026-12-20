@@ -10,6 +10,7 @@ import { TextPane } from "./text.js";
 import { tileBox } from "./tiles.js";
 import { Frame } from "./frame.js";
 import { Keys } from "./keys.js";
+import { Popouts } from "./popout.js";
 import { widget } from "./widgets.js";
 import { draggable } from "./drag.js";
 import { fits, leaves, next, place, preset, program, rotate, swap } from "./layout.js";
@@ -33,15 +34,33 @@ function macKey(e) {
   return null;
 }
 
+/**
+ * Arrangement `node` drawn with tiles `made`, those in `out` (in windows
+ * of their own) left out and their space shared; `save()` keeps a divider
+ * moved.  `null` when every tile is out.
+ */
+function drawn(node, made, out, save) {
+  if (typeof node === "number") return out.has(node) ? null : made[node];
+  const parts = node.kids.map((k, i) => ({ el: drawn(k, made, out, save), size: node.sizes?.[i] ?? 1, i })).filter((p) => p.el);
+  if (parts.length <= 1) return parts[0]?.el ?? null;
+  return tileBox(parts, node.row, (z) => {
+    node.sizes = node.kids.map((_, i) => z[parts.findIndex((p) => p.i === i)] ?? node.sizes?.[i] ?? 1);
+    save();
+  });
+}
+
 export class Panes {
   /**
    * `root`: the element to draw in.  `on`: { event(line), keys ({ package, saved, save }: keys.js),
-   * code(key, shift, ctrl, alt), busy() }.  `name`: whose layout to keep.
+   * code(key, shift, ctrl, alt), busy(), arrange(mode)? (the host tiles
+   * or cascades its windows; else only the panes' own move) }.  `name`: whose layout to keep.
    */
   constructor(root, on, name) {
     this.root = root;
     this.on = on;
     this.memory = new Memory(name);
+    // panes in windows of their own; one the person closed comes back
+    this.pops = new Popouts((key, place) => this.returned(key, place));
     this.keys = new Keys(name, (text) => this.send(`keymap =${escape(text)}`), on.keys ?? {});
     this.reset();
   }
@@ -49,6 +68,7 @@ export class Panes {
   reset() {
     // a restarted VM has the default keys again: the person's go back
     if (this.model && this.keys.text !== this.keys.sent) this.keys.send(this.keys.text);
+    this.pops?.close(() => true);
     this.model = new Model();
     this.views = new Map();
     this.leaf?.clear();
@@ -69,12 +89,12 @@ export class Panes {
     const { model } = this, dirty = new Set(), shaped = new Set();
     let focus = false;
     const zooms = [];
-    let asked = false; // the Keys dialog (C-o ?, the model's COMMAND change)
+    const asked = []; // the model's COMMAND changes (C-o ?, C-o d, ...): menu actions
     model.apply(text, {
-      attr: (n, name) => (name === "ZOOM" ? zooms.push(n) : name === "COMMAND" ? (asked = true) : dirty.add(n)),
+      attr: (n, name) => (name === "ZOOM" ? zooms.push(n) : name === "COMMAND" ? asked.push(n.attrs.get("COMMAND")) : dirty.add(n)),
       shape: (n) => shaped.add(n),
     });
-    if (asked) this.keys.open();
+    for (const action of asked) this.menu(action);
     // the font keys no program callback took (reva-ui's ZOOM change)
     for (const n of zooms) (this.views.get(n.h)?.pane ?? this.views.get(this.lastText)?.pane)?.zoom(ZOOM[n.attrs.get("ZOOM")] ?? 0);
     focus = /^focus /m.test(text);
@@ -87,7 +107,12 @@ export class Panes {
     }
     for (const h of this.views.keys()) if (!model.nodes.has(h)) this.views.delete(h);
     for (const [h, f] of this.frames) {
-      if (!model.shown.some((s) => s.h === h)) { f.el.remove(); this.frames.delete(h); focus = true; }
+      if (!model.shown.some((s) => s.h === h)) {
+        f.el.remove();
+        this.frames.delete(h);
+        this.pops.close((key) => key.startsWith(`${h}:`));
+        focus = true;
+      }
     }
     const rebuild = new Set([...shaped].map((n) => model.dialogOf(n)?.h));
     model.shown.forEach((s, i) => {
@@ -191,7 +216,13 @@ export class Panes {
   view(n) {
     if (n.kind === "text" || n.kind === "multiline") {
       const pane = new TextPane(this, n);
-      return { el: pane.el, pane, sync: () => pane.sync(), focus: () => pane.area.focus({ preventScroll: true }) };
+      // a pane in a window of its own: that window to the front too
+      const focus = () => {
+        const w = pane.area.ownerDocument.defaultView;
+        if (w && !w.document.hasFocus()) w.focus();
+        pane.area.focus({ preventScroll: true });
+      };
+      return { el: pane.el, pane, sync: () => pane.sync(), focus };
     }
     return widget(this, n);
   }
@@ -225,14 +256,49 @@ export class Panes {
       draggable(handle, tile, (from, to, side) => this.arrange(n, (tr) => place(tr, from, to, side)));
       return tile;
     });
-    this.boxes.set(n.h, { tree, own, key, d });
-    const draw = (node) => typeof node === "number" ? made[node]
-      : tileBox(node.kids.map((k, i) => ({ el: draw(k), size: node.sizes?.[i] ?? 1 })), node.row, (z) => {
-        node.sizes = z;
-        this.memory.set(d, { layouts: { ...this.memory.get(d).layouts, [key]: tree } });
-      });
-    el.append(...t.before.map((k) => this.build(k, n, axis)), draw(tree), ...t.after.map((k) => this.build(k, n, axis)));
+    this.boxes.set(n.h, { tree, own, key, d, n: t.groups.length });
+    const out = this.popOut(d, key, made, t.groups);
+    const save = () => this.memory.set(d, { layouts: { ...this.memory.get(d).layouts, [key]: tree } });
+    el.append(...t.before.map((k) => this.build(k, n, axis)), ...[drawn(tree, made, out, save)].filter(Boolean),
+      ...t.after.map((k) => this.build(k, n, axis)));
     return el;
+  }
+
+  /**
+   * The tiles of box `key` the person keeps in windows of their own, moved
+   * there (the rest, and those that cannot open, stay): the set moved.
+   */
+  popOut(d, key, made, groups) {
+    const mem = this.memory.get(d), want = new Set(mem.popped?.[key] ?? []), out = new Set();
+    const id = (i) => `${d.h}:${key}:${i}`;
+    for (const i of want) {
+      const name = groups[i]?.labels[0]?.attrs.get("TITLE") ?? "";
+      const title = [d.attrs.get("TITLE"), name].filter(Boolean).join(" — ");
+      if (made[i] && this.pops.show(id(i), title, made[i], mem.windows?.[`${key}:${i}`])) out.add(i);
+    }
+    this.pops.close((k) => k.startsWith(`${d.h}:${key}:`) && !out.has(Number(k.split(":").pop())));
+    if (out.size !== want.size) this.memory.set(d, { popped: { ...mem.popped, [key]: [...out] } });
+    return out;
+  }
+
+  /** The person closed a pane's window: the pane back in its place. */
+  returned(id, place) {
+    const [h, ...rest] = id.split(":"), i = Number(rest.pop()), key = rest.join(":");
+    const d = this.model.nodes.get(Number(h));
+    if (!d || !this.frames.has(d.h)) return;
+    const mem = this.memory.get(d);
+    this.memory.set(d, { popped: { ...mem.popped, [key]: (mem.popped?.[key] ?? []).filter((p) => p !== i) },
+      windows: { ...mem.windows, [`${key}:${i}`]: place } });
+    this.fill(d, this.frames.get(d.h));
+    this.refocus();
+  }
+
+  /** Box `b`'s panes in windows of their own: `change(set)` gives the new set. */
+  pop(b, change) {
+    const mem = this.memory.get(b.d), now = new Set(mem.popped?.[b.key] ?? []);
+    this.memory.set(b.d, { popped: { ...mem.popped, [b.key]: [...change(now)].sort() } });
+    this.fill(b.d, this.frames.get(b.d.h));
+    this.refocus();
   }
 
   /** Arrange box `n`'s panes anew: `change(tree)` gives the new tree. */
@@ -254,7 +320,12 @@ export class Panes {
     const d = (last && this.frames.has(this.model.dialogOf(last)?.h) ? this.model.dialogOf(last) : null)
       ?? this.model.nodes.get(this.model.top());
     if (action === "keys") return this.keys.open();
+    if (action === "tile" || action === "cascade") return this.on.arrange ? this.on.arrange(action) : this.pops.arrange(action);
     if (!d) return;
+    if (action === "popall" || action === "back") {
+      for (const b of this.boxes.values()) if (b.d === d) this.pop(b, () => (action === "back" ? [] : [...Array(b.n).keys()]));
+      return;
+    }
     if (action.startsWith("font")) {
       const way = { "font+": 1, "font-": -1, font0: 0 }[action];
       for (const t of this.model.texts(d)) this.views.get(t.h)?.pane?.zoom(way);
@@ -266,6 +337,9 @@ export class Panes {
     const box = this.model.nodes.get(h);
     if (!box) return;
     const i = at?.box === box ? at.i : leaves(this.boxes.get(h).tree)[0];
+    if (action === "pop") {
+      return this.pop(this.boxes.get(h), (s) => (s.has(i) ? (s.delete(i), s) : s.add(i)));
+    }
     this.arrange(box, (tree) => {
       if (action === "program") return this.boxes.get(box.h).own;
       if (action === "rotate") return rotate(tree);
@@ -293,7 +367,7 @@ export class Panes {
     const k = e.key.toLowerCase();
     // Ctrl-X: the selection copied, then the key to the program, which cuts
     // unless it has its own use for it (Cmd-X is the browser's cut)
-    if (e.ctrlKey && !e.metaKey && !graph && k === "x" && a.selectionStart !== a.selectionEnd) document.execCommand("copy");
+    if (e.ctrlKey && !e.metaKey && !graph && k === "x" && a.selectionStart !== a.selectionEnd) a.ownerDocument.execCommand("copy");
     if (mod && !graph && k === "c" && a.selectionStart === a.selectionEnd && e.ctrlKey && this.on.busy()) {
       e.preventDefault();
       this.send("interrupt"); // nothing to copy, and the program is running on

@@ -33,7 +33,7 @@ pub struct Keymap {
 /// The table after the prefix, but for the function keys (made in
 /// [`Keymap::default`]): keys, then what they do.
 pub const DEFAULT: &str = "e run\na cF6\no next-pane\nw F8\n? keys\n, keys\nC-+ zoom+\nC-= zoom+\n\
-C-- zoom-\nC-0 zoom0\nSPC mark\nx exchange\nl line\np paragraph\nh all";
+C-- zoom-\nC-0 zoom0\nd pop\nt tile\nC-t cascade\nSPC mark\nx exchange\nl line\np paragraph\nh all";
 
 impl Default for Keymap {
     fn default() -> Keymap {
@@ -68,7 +68,8 @@ fn chord(word: &str) -> Option<u32> {
 impl Keymap {
     /// A table as text: `prefix CHORD`, then a line per alias: the keys
     /// after the prefix, then the action (`F6`, `sF6`, `cF6`, `run`,
-    /// `next-pane`, `keys`, `zoom+`, `zoom-`, `zoom0`, `mark`, `exchange`,
+    /// `next-pane`, `keys`, `zoom+`, `zoom-`, `zoom0`, `pop`, `tile`,
+    /// `cascade`, `mark`, `exchange`,
     /// `line`, `paragraph`, `all`, `literal`).  `None` if a line is wrong.
     pub fn parse(text: &str) -> Option<Keymap> {
         let mut map = Keymap {
@@ -105,6 +106,9 @@ fn action(word: &str) -> Option<Action> {
         "run" => Some(Action::Run),
         "next-pane" => Some(Action::NextPane),
         "keys" => Some(Action::Tell("COMMAND", "keys")),
+        "pop" => Some(Action::Tell("COMMAND", "pop")),
+        "tile" => Some(Action::Tell("COMMAND", "tile")),
+        "cascade" => Some(Action::Tell("COMMAND", "cascade")),
         "zoom+" => Some(Action::Tell("ZOOM", "+")),
         "zoom-" => Some(Action::Tell("ZOOM", "-")),
         "zoom0" => Some(Action::Tell("ZOOM", "0")),

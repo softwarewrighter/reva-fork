@@ -11,6 +11,10 @@ Categories: `feat` new capability, `fix` a bug or wrong behavior,
 decision recorded, `plan` saga planning and reordering, `release` a
 version, `chore` bookkeeping (saga records, branch syncs).
 
+## 2026-12-20
+
+- 10:54 `feat` Panes in windows of their own, tiled or cascaded (step 097 local-panes-windows). Layout menu (the page's and the desktop app's): Pop the pane out, or back (C-o d); Every pane in its own window; All panes back in one window; Tile the windows (C-o t); Cascade the windows (C-o C-t). A pane's tile moves into a second window of the page (www/panes/popout.js), so its keys, text, Tab and the program work as before; closing that window puts it back in its place; which panes are out and where their windows were are remembered per dialog. Desktop app: window.open makes a native window sharing the page's web view setup (reva-desktop's popup handler, Tauri's on_new_window), and arrange_windows tiles or cascades every window of the app on the screen's work area. Browser: popups (one a click; blocked: the pane stays), only they tile or cascade. The model's COMMAND change now carries any Layout action (C-o d, t, C-t). The caret's mouse-up, the label drag and Ctrl-X's copy follow the pane's own window. test/panes.mjs: a pane out, typed in, closed back, every pane, tile, all back; golden workbench-keys: C-o d, t, C-t. Untested by hand: the desktop app's windows (this Mac is shared), WebKitGTK's one-window-a-click (Linux).
+
 ## 2026-12-19
 
 - 16:36 `chore` Step 098 local-workbench-run-any-pane closed (saga record; done while step 097 is in progress).

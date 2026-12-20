@@ -34,6 +34,14 @@ type e
 # C-o ? asks for the list (a COMMAND change); C-o 1 is F1, the help
 key K_cO
 type ?
+# C-o d, C-o t, C-o C-t: a pane in a window of its own, tile, cascade
+# (COMMAND changes the renderer acts on)
+key K_cO
+type d
+key K_cO
+type t
+key K_cO
+key K_cT
 key K_cO
 type 1
 screen 84x34
