@@ -1,8 +1,9 @@
 number = 97
 slug = "local-panes-windows"
-status = "in-progress"
+status = "completed"
 description = "Separate windows, part 2 of the old local-panes-desktop (split at the user's ..."
 role = "production"
 context_files = []
 created_at = "2026-12-17T14:50:48"
-commits = []
+completed_at = "2026-12-20T14:41:18"
+commits = ["8aa35e197a00d7d5e9097c68799efac918cfa088"]
