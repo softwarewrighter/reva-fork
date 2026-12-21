@@ -37,7 +37,9 @@ export class Popouts {
     if (!e || e.win.closed) {
       const f = ["popup", `width=${Math.round(place.w ?? 560)}`, `height=${Math.round(place.h ?? 420)}`];
       if (place.x !== undefined) f.push(`left=${Math.round(place.x)}`, `top=${Math.round(place.y)}`);
-      const win = window.open("", `reva-pane-${key.replace(/\W/g, "_")}`, f.join(","));
+      // about:blank by name: WebKit gives "" an empty URL, which the desktop
+      // app's handler (Tauri) cannot parse, and refuses the window
+      const win = window.open("about:blank", `reva-pane-${key.replace(/\W/g, "_")}`, f.join(","));
       if (!win) return false;
       dress(win);
       this.wins.set(key, (e = { win, place }));

@@ -1,0 +1,8 @@
+number = 99
+slug = "local-pane-windows-webkit"
+status = "in-progress"
+description = "Bug the user found (2026-12-20) testing step 097 in the desktop app on macOS:..."
+role = "production"
+context_files = []
+created_at = "2026-12-20T20:16:07"
+commits = []
