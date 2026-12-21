@@ -35,8 +35,10 @@ pub struct Ui {
     /// CD's canvases on the IUP canvases (reva-cd); their drawings reach
     /// the renderer as the canvases' DRAW attribute.
     pub cd: reva_cd::state::Cd,
-    /// The text of the `paste` event being handled.
-    pub pasting: String,
+    /// The text a `paste` or `keymap` event carries (an event is `Copy`).
+    pub carried: String,
+    /// The key aliases (C-o and the keys after it) and the mark keys.
+    pub keymap: crate::keytable::Keymap,
 }
 
 /// An event loop: `IupMainLoop`, or `IupPopup` of a dialog (it ends when
@@ -72,9 +74,11 @@ pub enum Event {
     Size(Handle, i32, i32),
     /// A running timer's TIME passed: its ACTION_CB.
     Timer(Handle),
-    /// Text pasted (`Ui::pasting`): into the focused text, one undo step;
+    /// Text pasted (`Ui::carried`): into the focused text, one undo step;
     /// no key callbacks run, as in IUP.
     Paste,
+    /// A new table of key aliases (`Ui::carried`; reva-ui's `keymap`).
+    Keymap,
 }
 
 /// A callback the host runs for an event: function `func` (for Reva, a

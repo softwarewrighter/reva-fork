@@ -26,8 +26,9 @@ export class TuiPane {
    * `cells`: dialogs as cells only; `name`: whose window layout to keep;
    * `onMenu(f)`: the host has its own Layout menu and calls `f(action)`.
    */
-  constructor(pane, { cells = false, name, onMenu } = {}) {
+  constructor(pane, { cells = false, name, onMenu, keys } = {}) {
     this.pane = pane;
+    this.keys = keys;
     this.onMenu = onMenu;
     this.cells = cells;
     this.name = name;
@@ -56,6 +57,7 @@ export class TuiPane {
         event: (line) => this.event(line),
         code: (...key) => mod.key_code(...key),
         busy: () => !this.waiter,
+        keys: this.keys,
       }, this.name);
     }
     this.mod = mod;
@@ -169,6 +171,12 @@ export class TuiPane {
 
   reply(line) {
     return { bytes: Array.from(new TextEncoder().encode(line)) };
+  }
+
+  /** The Keys dialog (the header's Keys button). */
+  async openKeys() {
+    await this.load();
+    this.panes?.keys.open();
   }
 
   /** Windows, or cells if the page wants them or only they can draw this. */

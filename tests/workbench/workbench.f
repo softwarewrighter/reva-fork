@@ -114,7 +114,9 @@ variable wb-src   variable wb-in   variable wb-tp
   ." F6  run the caret's line       Shift-F6  run the selection" cr
   ." Ctrl-F6  run the last line again" cr
   ." F8  keep the output in a window of its own" cr
-  ." Ctrl-S  save the notes         F1  these keys" ;
+  ." Ctrl-S  save the notes         F1  these keys" cr
+  ." Without function keys: C-o 6 is F6, C-o s 6 Shift-F6, C-o c 6 Ctrl-F6," cr
+  ." C-o e runs the line or the selection, C-o ? lists them all" ;
 : wb-help  wb-catch wb-.keys wb-release wb-text wb-out!  gui-default ;
 
 | ---- The window ------------------------------------------------------

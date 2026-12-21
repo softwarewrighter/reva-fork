@@ -8,7 +8,8 @@ export const MENUS = [
     ["Stacked", "stacked"], ["Side by side", "side"], ["Two over one wide", "over"],
     ["One beside two", "beside"], ["The program's layout", "program"], "-",
     ["Rotate the panes", "rotate"], ["Swap with the next pane", "swap"], "-",
-    ["Larger text, every pane", "font+"], ["Smaller text, every pane", "font-"], ["Normal text, every pane", "font0"],
+    ["Larger text, every pane", "font+"], ["Smaller text, every pane", "font-"], ["Normal text, every pane", "font0"], "-",
+    ["Keys…", "keys"],
   ]],
 ];
 

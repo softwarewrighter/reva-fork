@@ -50,7 +50,7 @@
   button { font:inherit; color:inherit; background:transparent; border:1px solid var(--line);
            border-radius:4px; padding:0 10px; cursor:pointer; }
   button:disabled { opacity:.4; cursor:default; }
-  #gfx, #about-btn, #upload-btn { float:right; margin-left:8px; }
+  #gfx, #about-btn, #keys-btn, #upload-btn { float:right; margin-left:8px; }
   #gfx[hidden], #upload-btn[hidden] { display:none; }
   dialog#about { max-width:min(560px, calc(100vw - 32px)); color:var(--fg); background:var(--bg);
                  border:1px solid var(--line); border-radius:8px; padding:20px 24px; font-size:14px; }
@@ -125,6 +125,7 @@
 <body>
 <main>
   <header><button type="button" id="about-btn" title="About this program, its licenses and source">About</button>
+    <button type="button" id="keys-btn" title="Keys without function keys (C-o ...), and their settings">Keys</button>
     <button type="button" id="upload-btn" title="Put files from this computer into Reva's files (then: include NAME)" hidden>Upload</button>
     <button type="button" id="gfx" title="Show the turtle graphics window" hidden>Graphics</button>
     <img id="logo" src="favicon.png" alt=""><b>Reva Fork</b> <span id="hint">— portable vx86 core in WebAssembly. Try <code>: sq dup * ; 7 sq .</code>
@@ -282,6 +283,7 @@
   const pkgAbout = pkg?.about ?? packageAbout(host.package);
   const about = aboutDialog({ pkg: pkgAbout, openUrl: host.openUrl });
   document.getElementById("about-btn").addEventListener("click", () => about.open());
+  document.getElementById("keys-btn").addEventListener("click", () => tui.openKeys());
   // Where graphics go: ?canvas=window|pane|split, else the package's or
   // the host's choice, else the page's default (the reva-canvas meta),
   // else a window.
@@ -297,6 +299,7 @@
     cells: (query.get("dialogs") ?? pkg?.dialogs ?? host.dialogs) === "cells",
     name: pkg?.id ?? host.package?.id ?? host.package?.name,
     onMenu: host.onMenu,
+    keys: pkg?.keys ?? host.package?.keys?.join?.("\n"),
   });
   // In the split view, a dialog shown while nothing is drawn takes the
   // graphics pane's width too (Bob's go window is about 100 columns).

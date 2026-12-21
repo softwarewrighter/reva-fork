@@ -58,6 +58,42 @@ The Layout menu is in the menu bar above the windows in the browser; in
 the desktop app it is one of the app's own menus (on a Mac, in the menu
 bar at the top of the screen).
 
+### Keys without function keys
+
+Every key a program binds can be typed from the home row: a prefix,
+`C-o` (Ctrl-O), then a key. The program sees the key it binds and does
+not know. A program's own binding of a chord always comes first.
+
+| Keys | Do |
+|---|---|
+| `C-o 1` … `C-o 9`, `C-o 0`, `C-o -`, `C-o =` | F1 … F12 |
+| `C-o s 6`, `C-o c 6` (any digit) | Shift-F6, Ctrl-F6 |
+| `C-o e` | F6, or Shift-F6 when text is selected: run the line or the selection |
+| `C-o a` | Ctrl-F6 (run the last line again, in Workbench) |
+| `C-o w` | F8 (a second window, in Workbench) |
+| `C-o o` | the next pane |
+| `C-o C-+`, `C-o C--`, `C-o C-0` | this pane's text larger, smaller, normal |
+| `C-o ?` or `C-o ,` | the Keys dialog: this list, and the settings |
+| `C-o C-o` | a real Ctrl-O, to the program |
+| `C-g` | cancel a prefix |
+
+Selecting without a mouse, as in Emacs:
+
+| Keys | Do |
+|---|---|
+| `C-SPC` (or `C-o SPC`) | set the mark: the moves after it (`C-f C-b C-n C-p C-a C-e`, words, pages) select |
+| `C-o x` | swap the caret and the mark |
+| `C-o l`, `C-o p`, `C-o h` | select the line, the paragraph (a definition, between blank lines), everything |
+| `C-g` | drop the mark and the selection |
+
+The **Keys** dialog (the page's Keys button, Layout → Keys… in the
+desktop app, or `C-o ?`) lists them all and changes them: press a new
+prefix (`C-\`, `C-]`, `C-x`, ...; it warns when the chord is taken
+there, as `C-x` is cut on Windows and Linux), edit the table, or go back
+to the defaults. The choice is kept per package. A package can give its
+own table in its manifest (`"keys"`, the table's lines). The terminal has
+the default keys for now (step local-keys-terminal).
+
 Ctrl-C copies; with nothing selected it stops a program that is running
 on, and does not close the window, as it does in cells.
 

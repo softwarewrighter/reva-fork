@@ -1,8 +1,0 @@
-number = 99
-slug = "local-window-words"
-status = "pending"
-description = "Forth words for windows and panes without IUP's names (the user, 2026-12-16: ..."
-role = "production"
-context_files = []
-created_at = "2026-12-16T14:34:08"
-commits = []

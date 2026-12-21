@@ -61,6 +61,25 @@ pub fn moved(chars: &[char], caret: usize, motion: Motion) -> usize {
     }
 }
 
+/// The paragraph `caret` is in: its lines up to the blank lines (or the
+/// ends of the text) before and after; a Forth definition, usually.
+pub fn paragraph(chars: &[char], caret: usize) -> (usize, usize) {
+    let blank = |l: usize| {
+        let (a, b) = line_bounds(chars, l);
+        chars[a..b].iter().all(|c| c.is_whitespace())
+    };
+    let (line, last) = (line_col(chars, caret).0, line_count(chars) - 1);
+    let mut first = line;
+    while first > 0 && !blank(first - 1) {
+        first -= 1;
+    }
+    let mut end = line;
+    while end < last && !blank(end + 1) {
+        end += 1;
+    }
+    (line_bounds(chars, first).0, line_bounds(chars, end).1)
+}
+
 /// From `caret` over the spaces and then the word next to it (letters,
 /// digits and `_`; else a run of other marks), forward or back.
 fn word(chars: &[char], caret: usize, forward: bool) -> usize {
