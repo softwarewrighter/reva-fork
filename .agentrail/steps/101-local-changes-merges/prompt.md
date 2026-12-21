@@ -1,0 +1,1 @@
+CHANGES.md on dev (the user asked, 2026-12-21: is it correct and up to date?): add the merge lines for #128-#142, correct step 100's record line (fast-check failed: its Markdown step ran doc-check without REVA, and target/debug/reva was missing), and make fast-check pass REVA=target/release/reva to doc-check.
