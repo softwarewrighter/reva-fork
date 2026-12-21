@@ -39,6 +39,9 @@ export async function hostSetup() {
     package: s.package ?? undefined,
     // links (About) open in the system browser, not in this window
     // the Layout menu (menu.rs): its item's action to the page
+    // the person's key settings, in a file the terminal reads too
+    keys: s.keys ?? undefined,
+    saveKeys: (text) => invoke("save_keys", { text }).catch(report),
     onMenu: (f) => globalThis.__TAURI__.event.listen("reva-menu", (e) => f(e.payload)),
     openUrl: (url) => invoke("open_url", { url }).catch(report),
     // SQLite for lib/db/sqlite: the VM's host calls, answered natively

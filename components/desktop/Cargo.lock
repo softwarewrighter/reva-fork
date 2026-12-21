@@ -2511,6 +2511,7 @@ dependencies = [
  "reva-desktop-state",
  "reva-desktop-user",
  "reva-sqlite",
+ "reva-ui-base",
  "serde",
  "serde_json",
  "tauri",
@@ -2553,6 +2554,10 @@ version = "0.1.0"
 dependencies = [
  "rusqlite",
 ]
+
+[[package]]
+name = "reva-ui-base"
+version = "0.1.0"
 
 [[package]]
 name = "rsqlite-vfs"

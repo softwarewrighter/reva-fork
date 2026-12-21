@@ -142,3 +142,34 @@ pub fn pasted(text: &str) -> Vec<String> {
         .map(|k| format!("key {k}"))
         .collect()
 }
+
+/// Where the person's key settings are kept (the Keys dialog's table,
+/// reva-ui's keytable), the same file for the desktop app and the
+/// terminal: `$REVA_KEYS`, else `reva-fork/keys` in the user's config
+/// folder (macOS `~/Library/Application Support`, Windows `%APPDATA%`,
+/// elsewhere `$XDG_CONFIG_HOME` or `~/.config`).  `env` looks up a
+/// variable (empty is unset); `None` when there is no home to find.
+pub fn keys_file(env: impl Fn(&str) -> Option<String>) -> Option<std::path::PathBuf> {
+    use std::path::PathBuf;
+    let env = |n: &str| env(n).filter(|v| !v.is_empty());
+    if let Some(p) = env("REVA_KEYS") {
+        return Some(p.into());
+    }
+    let home = || {
+        env("HOME")
+            .or_else(|| env("USERPROFILE"))
+            .map(PathBuf::from)
+    };
+    let base = if cfg!(windows) {
+        env("APPDATA")
+            .map(PathBuf::from)
+            .or_else(|| Some(home()?.join("AppData/Roaming")))?
+    } else if cfg!(target_os = "macos") {
+        home()?.join("Library/Application Support")
+    } else {
+        env("XDG_CONFIG_HOME")
+            .map(PathBuf::from)
+            .or_else(|| Some(home()?.join(".config")))?
+    };
+    Some(base.join("reva-fork").join("keys"))
+}

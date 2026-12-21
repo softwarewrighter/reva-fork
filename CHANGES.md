@@ -11,8 +11,14 @@ Categories: `feat` new capability, `fix` a bug or wrong behavior,
 decision recorded, `plan` saga planning and reordering, `release` a
 version, `chore` bookkeeping (saga records, branch syncs).
 
+## 2026-12-19
+
+- 12:09 `chore` Step local-keys-terminal complete (saga record): fast-check ok.
+- 11:55 `feat` One key settings file for the desktop app and the terminal (step 096 local-keys-terminal). The desktop app's Keys dialog writes its table to reva-fork/keys in the user's config folder (macOS ~/Library/Application Support, Linux $XDG_CONFIG_HOME or ~/.config, Windows %APPDATA%; REVA_KEYS names another file; reva-ui-base's keys_file) and reads it at start, before the page's storage. reva's full-screen dialogs in a terminal read it when the first dialog opens and give it to the model as `keymap =TABLE` (reva-ui-term's keymap_line). The browser keeps its own. Tests: keys_file per platform, keymap_line with a file; golden workbench-keys gains a table with the prefix C-x. docs/iup.md.
+
 ## 2026-12-18
 
+- 19:45 `chore` The agentrail briefing in CLAUDE.md refreshed (`agentrail instructions apply`: a section on `agentrail renumber`); step 096 local-keys-terminal begun.
 - 15:24 `chore` Step local-key-aliases complete (saga record): fast-check ok.
 - 14:05 `feat` Keys without function keys (step local-key-aliases, the user: an Emacs user, no Fn keys). A prefix, C-o, then a key: C-o 1 … = are F1 … F12, C-o s 6 and C-o c 6 Shift- and Ctrl-F6, C-o e F6 or (with a selection) Shift-F6, C-o a Ctrl-F6, C-o w F8, C-o o the next pane, C-o C-+ / C-- / C-0 this pane's font, C-o C-o a real C-o, C-g cancels; and selecting from the keyboard: C-SPC sets the mark and the moves then select, C-o x exchange, C-o l / p / h the line, paragraph, everything. In the model (reva-ui's new keymap and keytable), so the page, the desktop app and the terminal have them; a program's own binding of a chord comes first. A Keys dialog (Keys button, Layout → Keys…, C-o ? or C-o ,) lists them and changes them: press a new prefix (warned when taken there, e.g. C-x is cut on Windows and Linux), edit the table, back to the defaults; kept per package; a manifest's `keys` gives the package's. Workbench's F1 help names them. New event `keymap =TEXT`, change `COMMAND`. New golden workbench-keys (Workbench with the alternate keys only); workbench's output gains the help's two lines. test/panes.mjs: C-o 6, the dialog, a new prefix, a clash, the defaults. `plan`: step local-keys-terminal (the terminal reads the same settings, from a file the desktop app writes).
 

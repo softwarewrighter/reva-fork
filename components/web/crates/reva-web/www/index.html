@@ -299,7 +299,7 @@
     cells: (query.get("dialogs") ?? pkg?.dialogs ?? host.dialogs) === "cells",
     name: pkg?.id ?? host.package?.id ?? host.package?.name,
     onMenu: host.onMenu,
-    keys: pkg?.keys ?? host.package?.keys?.join?.("\n"),
+    keys: { package: pkg?.keys ?? host.package?.keys?.join?.("\n"), saved: host.keys, save: host.saveKeys },
   });
   // In the split view, a dialog shown while nothing is drawn takes the
   // graphics pane's width too (Bob's go window is about 100 columns).

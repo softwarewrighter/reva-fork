@@ -226,5 +226,23 @@ ui| └────────────────────────�
 ui| cursor 9,13
 ui> key K_cO
 ui> key K_cO
+ui> keymap =prefix\sC-x\nr\sF6
+ui> caret 6 1 1
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\nnosuchword\n5\sthrow
+ui< attr 6 CARET =1,1
+ui< attr 6 SELECTION
+ui> key K_cX
+ui> key 114
+ui< attr 6 VALUE =6\s7\s*\s.\n11\s22\s33\n:\sstars\s0\sdo\s'*\semit\sloop\s;\s\s12\sstars\n+\s.\nnosuchword\n5\sthrow
+ui< attr 6 CARET =1,8
+ui< attr 6 SELECTION =1,1:1,8
+ui< attr 2 TITLE =6\s7\s*\s.
+ui< attr 4 VALUE =42\s
+ui< attr 4 CARET =1,1
+ui< attr 4 SELECTION
+ui< attr 9 TITLE =stack\s(9)\sB\s16\s21\sB\s16\s21\sB\s16\s21
+ui< attr 8 VALUE =6\s7\s*\s.\n6\s7\s*\s.\n11\s22\s33\n11\s22\s33\n11\s22\s33\n6\s7\s*\s.\n6\s7\s*\s.
+ui< attr 8 CARET =7,8
+ui< attr 8 SELECTION
 ui> close 16
 back, depth 9 

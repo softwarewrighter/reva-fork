@@ -25,6 +25,8 @@ export class TuiPane {
   /**
    * `cells`: dialogs as cells only; `name`: whose window layout to keep;
    * `onMenu(f)`: the host has its own Layout menu and calls `f(action)`.
+   * `keys`: { package (the manifest's key table), saved (the host's,
+   * the desktop app's file), save(text) (to keep them there) }.
    */
   constructor(pane, { cells = false, name, onMenu, keys } = {}) {
     this.pane = pane;

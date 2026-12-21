@@ -40,4 +40,10 @@ screen 84x34
 # C-o C-o: a real C-o (the program has none: nothing)
 key K_cO
 key K_cO
+# another table, as the terminal gives the settings file (keymap =TABLE):
+# the prefix C-x, and C-x r is F6 (the caret's line, 6 7 * .)
+keymap =prefix\sC-x\nr\sF6
+caret 6 1 1
+key K_cX
+type r
 close 16
