@@ -13,6 +13,7 @@ version, `chore` bookkeeping (saga records, branch syncs).
 
 ## 2026-12-21
 
+- 11:06 `chore` Step local-pane-windows-webkit complete (saga record): fast-check ok.
 - 11:03 `fix` Panes open in windows of their own in the desktop app on macOS (step 099 local-pane-windows-webkit; the user found C-o d and the Layout menu's window items opened none). popout.js opened `window.open("")`: WebKit gives that request an empty URL, Tauri's new-window glue cannot parse it and refuses before reva-desktop's popup handler runs, so the pane stayed. It opens about:blank by name now (the opener's origin in every browser). `plan`: the step inserted after 098; the briefing refreshed (agentrail instructions apply).
 
 ## 2026-12-20
