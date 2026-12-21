@@ -75,7 +75,7 @@ fi
 docs=$(grep -E '\.md$' <<< "$changed" | grep -v '^\.agentrail' || true)
 if [[ -n "$docs" ]]; then
     step "Markdown"
-    for f in $docs; do [[ ! -f "$f" ]] || scripts/doc-check.sh "$f" || fail "doc-check.sh $f"; done
+    for f in $docs; do [[ ! -f "$f" ]] || REVA=target/release/reva scripts/doc-check.sh "$f" || fail "doc-check.sh $f"; done
 fi
 if has '(Cargo\.(toml|lock)|deny\.toml)$'; then
     step "licenses"
