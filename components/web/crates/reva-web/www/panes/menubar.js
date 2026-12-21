@@ -9,6 +9,8 @@ export const MENUS = [
     ["One beside two", "beside"], ["The program's layout", "program"], "-",
     ["Rotate the panes", "rotate"], ["Swap with the next pane", "swap"], "-",
     ["Larger text, every pane", "font+"], ["Smaller text, every pane", "font-"], ["Normal text, every pane", "font0"], "-",
+    ["Pop the pane out, or back  (C-o d)", "pop"], ["Every pane in its own window", "popall"],
+    ["All panes back in one window", "back"], ["Tile the windows  (C-o t)", "tile"], ["Cascade the windows  (C-o C-t)", "cascade"], "-",
     ["Keys…", "keys"],
   ]],
 ];

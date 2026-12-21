@@ -28,7 +28,10 @@ program is unchanged and does not know; its keys work as before.
 | rotate the panes, or swap one with the next | Layout, Rotate the panes; Layout, Swap with the next pane (the pane you were typing in) |
 | change every pane's font size | Layout, Larger, Smaller or Normal text, every pane |
 | move or resize a second window | drag its title bar, or its right and bottom edges (the first fills the page: resize the app's window or the browser's) |
-| go to another pane | click it, or Tab and Shift-Tab |
+| put a pane in a window of its own | Layout, Pop the pane out, or back (`C-o d`); its window closed, it comes back to its place |
+| every pane in its own window, or all back | Layout, Every pane in its own window; All panes back in one window |
+| tile or cascade the windows | Layout, Tile the windows (`C-o t`); Cascade the windows (`C-o C-t`) |
+| go to another pane | click it, or Tab and Shift-Tab (also between windows) |
 | close the window | `×` |
 
 Editing in a pane:
@@ -54,6 +57,17 @@ fit. Sizes, fonts and arrangement are remembered in the browser, per
 package and per dialog. The program never knows: it still has its one
 dialog, laid out its way.
 
+A pane in a window of its own is still the program's: its keys, its
+text and Tab work as before, and which panes are out, and where their
+windows were, are remembered with the rest. In the desktop app the
+window is a native one, and tiling or cascading moves every window of
+the app (the main one too) on its screen's work area; arrange them with
+the system's own tools as well. In a browser it is a popup: a click opens
+one (Every pane opens one at a time there), where popups are blocked the
+pane stays in the page, and only the popups tile or cascade (a page
+cannot move its own window). On Linux, WebKitGTK opens only one window
+per click too, for now.
+
 The Layout menu is in the menu bar above the windows in the browser; in
 the desktop app it is one of the app's own menus (on a Mac, in the menu
 bar at the top of the screen).
@@ -73,6 +87,8 @@ not know. A program's own binding of a chord always comes first.
 | `C-o w` | F8 (a second window, in Workbench) |
 | `C-o o` | the next pane |
 | `C-o C-+`, `C-o C--`, `C-o C-0` | this pane's text larger, smaller, normal |
+| `C-o d` | this pane in a window of its own, or back |
+| `C-o t`, `C-o C-t` | tile, cascade the windows |
 | `C-o ?` or `C-o ,` | the Keys dialog: this list, and the settings |
 | `C-o C-o` | a real Ctrl-O, to the program |
 | `C-g` | cancel a prefix |

@@ -232,6 +232,35 @@ await withChrome("panes", async ({ dt, url }) => {
   check("Layout, Larger text, every pane", (await panes()).map((r) => r.font), ["18px", "15px", "15px"]);
   await picture("layouts.png");
 
+  // panes in windows of their own: popped out, typed in, closed back
+  const count = async () => ev('document.querySelectorAll(".p-text").length');
+  const popups = async () => (await dt.send("Target.getTargets")).targetInfos.filter((t) => t.type === "page" && t.openerId === targetId);
+  await click(".p-text", 2); // the Log: typing there changes no line run later
+  await menu("pop");
+  await until("a pane out", 'document.querySelectorAll(".p-text").length === 2');
+  let pops = await popups();
+  check("Layout, Pop the pane out: a window of its own", [await count(), pops.length], [2, 1]);
+  const pop = (await dt.send("Target.attachToTarget", { targetId: pops[0].targetId, flatten: true })).sessionId;
+  const P = (method, params) => dt.send(method, params, pop);
+  const pev = async (x) => (await P("Runtime.evaluate", { expression: x, returnByValue: true })).result.value;
+  check("its window: the pane, the title", [await pev('document.querySelectorAll(".p-text textarea").length'), (await pev("document.title")).includes("Workbench")], [1, true]);
+  await pev('document.querySelector(".p-text textarea").focus()');
+  await P("Input.insertText", { text: "zz" });
+  await sleep(300);
+  check("typing in its window reaches the program", (await pev('document.querySelector(".p-text textarea").value')).includes("zz"));
+  await dt.send("Target.closeTarget", { targetId: pops[0].targetId });
+  await until("the pane back", 'document.querySelectorAll(".p-text").length === 3');
+  check("its window closed: the pane back", await count(), 3);
+  await menu("popall");
+  // a browser lets a click open one popup: the others stay (in the desktop app, all go)
+  await until("a pane out", 'document.querySelectorAll(".p-text").length === 2');
+  check("Every pane in its own window (a browser: one a click)", (await popups()).length, 1);
+  await menu("tile");
+  await menu("back");
+  await until("every pane back", 'document.querySelectorAll(".p-text").length === 3');
+  await sleep(300);
+  check("All panes back in one window: their windows closed", (await popups()).length, 0);
+
   // the alternate keys: C-o 6 is F6; C-o ? lists them; another prefix
   await click(".p-text", 1);
   const logLength = async () => (await ev('document.querySelectorAll(".p-text textarea")[2].value.length'));

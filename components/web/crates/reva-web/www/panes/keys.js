@@ -12,12 +12,14 @@ export function defaults() {
     text += `${k} F${i + 1}\ns ${k} sF${i + 1}\nc ${k} cF${i + 1}\n`;
   });
   return text + "e run\na cF6\no next-pane\nw F8\n? keys\n, keys\nC-+ zoom+\nC-= zoom+\n"
-    + "C-- zoom-\nC-0 zoom0\nSPC mark\nx exchange\nl line\np paragraph\nh all";
+    + "C-- zoom-\nC-0 zoom0\nd pop\nt tile\nC-t cascade\nSPC mark\nx exchange\nl line\np paragraph\nh all";
 }
 
 const DOES = {
   run: "F6, or Shift-F6 when text is selected (run the line or the selection)",
   "next-pane": "the next pane", keys: "this list and the settings",
+  pop: "this pane in a window of its own, or back", tile: "the windows side by side, filling the screen",
+  cascade: "the windows in steps",
   "zoom+": "larger text in this pane", "zoom-": "smaller text in this pane", zoom0: "normal text in this pane",
   mark: "set the mark: the caret's moves then select (C-g: drop it)", exchange: "swap the caret and the mark",
   line: "select the line", paragraph: "select the paragraph (a definition)", all: "select everything",

@@ -1,0 +1,1 @@
+Panes in windows of their own: popout.js (tile moved into window.open window; closing puts it back; remembered), desktop popup handler (on_new_window) and arrange_windows (tile/cascade on work area), Layout menu items and C-o d / t / C-t, COMMAND carries Layout actions; panes.mjs and golden. Desktop windows not tried by hand; Linux one-window-a-click is a follow-up.

@@ -57,7 +57,7 @@ export class TextPane {
     a.addEventListener("scroll", () => this.placeCaret());
     a.addEventListener("mousedown", () => {
       this.dragging = true;
-      addEventListener("mouseup", () => setTimeout(() => { this.dragging = false; this.report(); }), { once: true });
+      a.ownerDocument.defaultView.addEventListener("mouseup", () => setTimeout(() => { this.dragging = false; this.report(); }), { once: true });
     });
     a.addEventListener("wheel", (e) => {
       if (!e.ctrlKey) return;

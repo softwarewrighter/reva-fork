@@ -27,9 +27,11 @@ export class TuiPane {
    * `onMenu(f)`: the host has its own Layout menu and calls `f(action)`.
    * `keys`: { package (the manifest's key table), saved (the host's,
    * the desktop app's file), save(text) (to keep them there) }.
+   * `arrange(mode)`: the host tiles or cascades its windows.
    */
-  constructor(pane, { cells = false, name, onMenu, keys } = {}) {
+  constructor(pane, { cells = false, name, onMenu, keys, arrange } = {}) {
     this.pane = pane;
+    this.arrange = arrange;
     this.keys = keys;
     this.onMenu = onMenu;
     this.cells = cells;
@@ -60,6 +62,7 @@ export class TuiPane {
         code: (...key) => mod.key_code(...key),
         busy: () => !this.waiter,
         keys: this.keys,
+        arrange: this.arrange,
       }, this.name);
     }
     this.mod = mod;

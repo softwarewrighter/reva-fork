@@ -184,6 +184,15 @@ ui> key K_cO
 ui> key 63
 ui< attr 6 COMMAND =keys
 ui> key K_cO
+ui> key 100
+ui< attr 6 COMMAND =pop
+ui> key K_cO
+ui> key 116
+ui< attr 6 COMMAND =tile
+ui> key K_cO
+ui> key K_cT
+ui< attr 6 COMMAND =cascade
+ui> key K_cO
 ui> key 49
 ui< attr 4 VALUE =F6\s\srun\sthe\scaret's\sline\s\s\s\s\s\s\sShift-F6\s\srun\sthe\sselection\n(in\sNotes\sor\sthe\sLog:\sits\scaret's\sline\sor\sits\sselection)\nCtrl-F6\s\srun\sthe\slast\sline\sagain\nF8\s\skeep\sthe\soutput\sin\sa\swindow\sof\sits\sown\nCtrl-S\s\ssave\sthe\snotes\s\s\s\s\s\s\s\s\sF1\s\sthese\skeys\nWithout\sfunction\skeys:\sC-o\s6\sis\sF6,\sC-o\ss\s6\sShift-F6,\sC-o\sc\s6\sCtrl-F6,\nC-o\se\sruns\sthe\sline\sor\sthe\sselection,\sC-o\s?\slists\sthem\sall
 ui< attr 4 CARET =1,1

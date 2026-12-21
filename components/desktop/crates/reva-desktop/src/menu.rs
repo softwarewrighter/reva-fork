@@ -22,6 +22,12 @@ const LAYOUT: &[(&str, &str)] = &[
     ("Smaller text, every pane", "font-"),
     ("Normal text, every pane", "font0"),
     ("-", ""),
+    ("Pop the Pane Out, or Back  (C-o d)", "pop"),
+    ("Every Pane in Its Own Window", "popall"),
+    ("All Panes Back in One Window", "back"),
+    ("Tile the Windows  (C-o t)", "tile"),
+    ("Cascade the Windows  (C-o C-t)", "cascade"),
+    ("-", ""),
     ("Keys…", "keys"),
 ];
 

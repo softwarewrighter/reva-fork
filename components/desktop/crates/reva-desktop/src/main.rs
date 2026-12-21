@@ -113,6 +113,7 @@ fn build(
             keys::save_keys,
             windows::open_window,
             windows::open_url,
+            windows::arrange_windows,
             commands::halt,
             sql::host_call
         ])
@@ -127,7 +128,10 @@ fn build(
             }
         })
         .setup(move |app| {
+            let handle = app.handle().clone();
             let mut w = tauri::WebviewWindowBuilder::new(app, "main", Default::default())
+                // panes in windows of their own (window.open)
+                .on_new_window(move |_url, features| windows::popup(&handle, features))
                 .title(&title)
                 .inner_size(1280.0, 860.0);
             if let Some((rgba, width, height)) = icon {
