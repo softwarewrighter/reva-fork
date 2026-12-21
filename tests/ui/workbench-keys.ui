@@ -40,6 +40,15 @@ screen 84x34
 # C-o C-o: a real C-o (the program has none: nothing)
 key K_cO
 key K_cO
+# a line run from the Log: its first line selected, C-o e (Shift-F6),
+# then the caret on its second line and F6
+focus 8
+select 8 0 7
+key K_cO
+type e
+caret 8 2 1
+key K_F6
+focus 6
 # another table, as the terminal gives the settings file (keymap =TABLE):
 # the prefix C-x, and C-x r is F6 (the caret's line, 6 7 * .)
 keymap =prefix\sC-x\nr\sF6

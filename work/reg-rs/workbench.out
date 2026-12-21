@@ -345,14 +345,14 @@ ui< destroyed 18
 ui> key K_cS
 ui< attr 2 TITLE =saved\sworkbench.txt
 ui> key K_F1
-ui< attr 4 VALUE =F6\s\srun\sthe\scaret's\sline\s\s\s\s\s\s\sShift-F6\s\srun\sthe\sselection\nCtrl-F6\s\srun\sthe\slast\sline\sagain\nF8\s\skeep\sthe\soutput\sin\sa\swindow\sof\sits\sown\nCtrl-S\s\ssave\sthe\snotes\s\s\s\s\s\s\s\s\sF1\s\sthese\skeys\nWithout\sfunction\skeys:\sC-o\s6\sis\sF6,\sC-o\ss\s6\sShift-F6,\sC-o\sc\s6\sCtrl-F6,\nC-o\se\sruns\sthe\sline\sor\sthe\sselection,\sC-o\s?\slists\sthem\sall
+ui< attr 4 VALUE =F6\s\srun\sthe\scaret's\sline\s\s\s\s\s\s\sShift-F6\s\srun\sthe\sselection\n(in\sNotes\sor\sthe\sLog:\sits\scaret's\sline\sor\sits\sselection)\nCtrl-F6\s\srun\sthe\slast\sline\sagain\nF8\s\skeep\sthe\soutput\sin\sa\swindow\sof\sits\sown\nCtrl-S\s\ssave\sthe\snotes\s\s\s\s\s\s\s\s\sF1\s\sthese\skeys\nWithout\sfunction\skeys:\sC-o\s6\sis\sF6,\sC-o\ss\s6\sShift-F6,\sC-o\sc\s6\sCtrl-F6,\nC-o\se\sruns\sthe\sline\sor\sthe\sselection,\sC-o\s?\slists\sthem\sall
 ui< attr 4 CARET =1,1
 ui< attr 4 SELECTION
 ui> key K_F8
 ui< created 19 multiline
 ui< attr 19 SIZE =240x80
 ui< attr 19 EXPAND =YES
-ui< attr 19 VALUE =F6\s\srun\sthe\scaret's\sline\s\s\s\s\s\s\sShift-F6\s\srun\sthe\sselection\nCtrl-F6\s\srun\sthe\slast\sline\sagain\nF8\s\skeep\sthe\soutput\sin\sa\swindow\sof\sits\sown\nCtrl-S\s\ssave\sthe\snotes\s\s\s\s\s\s\s\s\sF1\s\sthese\skeys\nWithout\sfunction\skeys:\sC-o\s6\sis\sF6,\sC-o\ss\s6\sShift-F6,\sC-o\sc\s6\sCtrl-F6,\nC-o\se\sruns\sthe\sline\sor\sthe\sselection,\sC-o\s?\slists\sthem\sall
+ui< attr 19 VALUE =F6\s\srun\sthe\scaret's\sline\s\s\s\s\s\s\sShift-F6\s\srun\sthe\sselection\n(in\sNotes\sor\sthe\sLog:\sits\scaret's\sline\sor\sits\sselection)\nCtrl-F6\s\srun\sthe\slast\sline\sagain\nF8\s\skeep\sthe\soutput\sin\sa\swindow\sof\sits\sown\nCtrl-S\s\ssave\sthe\snotes\s\s\s\s\s\s\s\s\sF1\s\sthese\skeys\nWithout\sfunction\skeys:\sC-o\s6\sis\sF6,\sC-o\ss\s6\sShift-F6,\sC-o\sc\s6\sCtrl-F6,\nC-o\se\sruns\sthe\sline\sor\sthe\sselection,\sC-o\s?\slists\sthem\sall
 ui< attr 19 CARET =1,1
 ui< attr 19 SELECTION
 ui< created 20 dialog
@@ -366,12 +366,12 @@ ui| │saved workbench.txt                                                      
 ui| │Outp┌ Output, kept ─────────────────────────────────────────────[×]┐         │
 ui| │┌───│┌────────────────────────────────────────────────────────────┐│────────┐│
 ui| ││F6 ││F6  run the caret's line       Shift-F6  run the selection  ││        ││
+ui| ││(in││(in Notes or the Log: its caret's line or its selection)    ││        ││
 ui| ││Ctr││Ctrl-F6  run the last line again                            ││        ││
 ui| ││F8 ││F8  keep the output in a window of its own                  ││        ││
 ui| ││Ctr││Ctrl-S  save the notes         F1  these keys               ││        ││
 ui| ││Wit││Without function keys: C-o 6 is F6, C-o s 6 Shift-F6, C-o c ││F6,     ││
-ui| ││C-o││C-o e runs the line or the selection, C-o ? lists them all  ││        ││
-ui| │└───││                                                            ││────────┘│
+ui| │└───││C-o e runs the line or the selection, C-o ? lists them all  ││────────┘│
 ui| │Note││                                                            ││         │
 ui| │┌───││                                                            ││────────┐│
 ui| ││6 7││                                                            ││        ││
@@ -405,7 +405,7 @@ ui< destroyed 20
 ui< created 21 multiline
 ui< attr 21 SIZE =240x80
 ui< attr 21 EXPAND =YES
-ui< attr 21 VALUE =F6\s\srun\sthe\scaret's\sline\s\s\s\s\s\s\sShift-F6\s\srun\sthe\sselection\nCtrl-F6\s\srun\sthe\slast\sline\sagain\nF8\s\skeep\sthe\soutput\sin\sa\swindow\sof\sits\sown\nCtrl-S\s\ssave\sthe\snotes\s\s\s\s\s\s\s\s\sF1\s\sthese\skeys\nWithout\sfunction\skeys:\sC-o\s6\sis\sF6,\sC-o\ss\s6\sShift-F6,\sC-o\sc\s6\sCtrl-F6,\nC-o\se\sruns\sthe\sline\sor\sthe\sselection,\sC-o\s?\slists\sthem\sall
+ui< attr 21 VALUE =F6\s\srun\sthe\scaret's\sline\s\s\s\s\s\s\sShift-F6\s\srun\sthe\sselection\n(in\sNotes\sor\sthe\sLog:\sits\scaret's\sline\sor\sits\sselection)\nCtrl-F6\s\srun\sthe\slast\sline\sagain\nF8\s\skeep\sthe\soutput\sin\sa\swindow\sof\sits\sown\nCtrl-S\s\ssave\sthe\snotes\s\s\s\s\s\s\s\s\sF1\s\sthese\skeys\nWithout\sfunction\skeys:\sC-o\s6\sis\sF6,\sC-o\ss\s6\sShift-F6,\sC-o\sc\s6\sCtrl-F6,\nC-o\se\sruns\sthe\sline\sor\sthe\sselection,\sC-o\s?\slists\sthem\sall
 ui< attr 21 CARET =1,1
 ui< attr 21 SELECTION
 ui< created 22 dialog
