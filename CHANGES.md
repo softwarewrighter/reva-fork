@@ -13,6 +13,7 @@ version, `chore` bookkeeping (saga records, branch syncs).
 
 ## 2026-12-21
 
+- 11:25 `chore` Step local-changes-merges complete (saga record): fast-check ok.
 - 11:23 `fix` CHANGES.md up to date (step 101 local-changes-merges; the user asked): the merge lines for #128-#142, which no commit on dev had added, step 100's record line corrected, and today's stamps set to the commits' times (they had been written by hand, ahead). fast-check's Markdown step gives doc-check.sh the release CLI it builds (REVA=target/release/reva); it ran target/debug/reva, which fast-check does not build. `plan`: the step inserted after 100.
 - 11:17 `chore` Merge #142 (step 100 local-words-list) into dev.
 - 11:16 `chore` Merge #141 (step 099 local-pane-windows-webkit) into dev.

@@ -1,0 +1,1 @@
+CHANGES.md up to date: merge lines #128-#142, step 100's record corrected, today's stamps fixed; fast-check passes REVA to doc-check. fast-check ok (exit 0).

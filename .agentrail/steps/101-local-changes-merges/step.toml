@@ -1,8 +1,9 @@
 number = 101
 slug = "local-changes-merges"
-status = "in-progress"
+status = "completed"
 description = "CHANGES.md on dev (the user asked, 2026-12-21: is it correct and up to date?)..."
 role = "production"
 context_files = []
 created_at = "2026-12-21T11:18:39"
-commits = []
+completed_at = "2026-12-21T11:25:21"
+commits = ["7300084840a86a1772ce8d57305271a0a64d2d31"]
