@@ -1,0 +1,8 @@
+number = 100
+slug = "local-words-list"
+status = "in-progress"
+description = "At the user's request (2026-12-21): docs/Reva-fork-WORDS.txt, the words a pla..."
+role = "production"
+context_files = []
+created_at = "2026-12-21T11:06:25"
+commits = []
