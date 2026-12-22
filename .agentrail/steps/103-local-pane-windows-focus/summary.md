@@ -1,0 +1,1 @@
+Tab into a popped-out pane brings its window forward (popout.js raise via the app's pane_window focus; WebKit's window.focus reaches nothing in wry); only the pane with the program's focus blinks. panes.mjs check fails without it. fast-check ok.

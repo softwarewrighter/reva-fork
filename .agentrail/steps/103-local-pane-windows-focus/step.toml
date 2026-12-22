@@ -1,8 +1,9 @@
 number = 103
 slug = "local-pane-windows-focus"
-status = "in-progress"
+status = "completed"
 description = "The user's second try (2026-12-22): Tab moves the program's focus to a pane i..."
 role = "production"
 context_files = []
 created_at = "2026-12-22T10:45:05"
-commits = []
+completed_at = "2026-12-22T12:28:24"
+commits = ["46e7ae48e3d719d112138e85a661e11990bac243"]
