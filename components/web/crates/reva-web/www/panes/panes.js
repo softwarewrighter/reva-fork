@@ -138,13 +138,17 @@ export class Panes {
     const { model } = this, top = model.nodes.get(model.top());
     if (!top) return;
     const n = model.nodes.get(model.focus);
-    const to = n && model.dialogOf(n) === top ? n : model.texts(top)[0];
-    this.views.get(to?.h)?.focus?.();
+    const to = n && model.dialogOf(n) === top ? n : model.texts(top)[0], v = this.views.get(to?.h);
+    v?.focus?.();
+    // its window to the front with the keyboard (Tab into, or out of, a pane's own window)
+    if (v) this.pops.raise(v.el.ownerDocument.defaultView);
   }
 
   /** A pane or button took the browser's focus. */
   focused(h) {
     if (this.views.get(h)?.pane) this.lastText = h;
+    // one caret blinks: each window keeps a focused pane of its own
+    for (const [k, v] of this.views) if (k !== h) v.pane?.el.classList.remove("on");
     if (this.model.focus === h) return;
     this.model.focus = h;
     this.send(`focus ${h}`);
@@ -218,13 +222,7 @@ export class Panes {
   view(n) {
     if (n.kind === "text" || n.kind === "multiline") {
       const pane = new TextPane(this, n);
-      // a pane in a window of its own: that window to the front too
-      const focus = () => {
-        const w = pane.area.ownerDocument.defaultView;
-        if (w && !w.document.hasFocus()) w.focus();
-        pane.area.focus({ preventScroll: true });
-      };
-      return { el: pane.el, pane, sync: () => pane.sync(), focus };
+      return { el: pane.el, pane, sync: () => pane.sync(), focus: () => pane.area.focus({ preventScroll: true }) };
     }
     return widget(this, n);
   }

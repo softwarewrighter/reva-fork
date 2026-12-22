@@ -58,6 +58,14 @@ export class Popouts {
     return true;
   }
 
+  /** Window `win` (this page's, or a pane's) to the front with the keyboard, if it has not. */
+  raise(win) {
+    if (!win || win.document.hasFocus()) return;
+    const label = win === window ? "main" : [...this.wins.values()].find((e) => e.win === win)?.label;
+    if (this.host?.focus && label) this.host.focus(label);
+    else win.focus();
+  }
+
   /** Close the windows whose keys `which` picks (the program closed them, or the person put them back). */
   close(which) {
     for (const [key, e] of this.wins) {

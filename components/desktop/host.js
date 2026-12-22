@@ -49,7 +49,9 @@ export async function hostSetup() {
     // (WebKit's window.close does not reach the app)
     paneWindows: {
       opened: () => invoke("pane_opened").catch(() => null),
-      close: (label) => invoke("close_window", { label }).catch(report),
+      close: (label) => invoke("pane_window", { label, act: "close" }).catch(report),
+      // to the front with the keyboard ("main": the page's own window)
+      focus: (label) => invoke("pane_window", { label, act: "focus" }).catch(report),
     },
     openUrl: (url) => invoke("open_url", { url }).catch(report),
     // SQLite for lib/db/sqlite: the VM's host calls, answered natively

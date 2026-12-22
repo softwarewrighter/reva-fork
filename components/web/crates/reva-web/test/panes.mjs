@@ -249,6 +249,8 @@ await withChrome("panes", async ({ dt, url }) => {
   await P("Input.insertText", { text: "zz" });
   await sleep(300);
   check("typing in its window reaches the program", (await pev('document.querySelector(".p-text textarea").value')).includes("zz"));
+  await click(".p-text", 1);
+  check("one caret blinks, in one window", [await ev('document.querySelectorAll(".p-text.on").length'), await pev('document.querySelectorAll(".p-text.on").length')], [1, 0]);
   await dt.send("Target.closeTarget", { targetId: pops[0].targetId });
   await until("the pane back", 'document.querySelectorAll(".p-text").length === 3');
   check("its window closed: the pane back", await count(), 3);
