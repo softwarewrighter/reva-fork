@@ -1,0 +1,8 @@
+number = 109
+slug = "local-where-defined"
+status = "pending"
+description = "CoSy's ask 10 (low; ba-cosy-zip-fork docs/reva-fork-asks.md): where a word wa..."
+role = "production"
+context_files = []
+created_at = "2026-12-16T09:00:30"
+commits = []

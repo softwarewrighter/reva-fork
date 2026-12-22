@@ -1,8 +1,0 @@
-number = 103
-slug = "local-app-restart"
-status = "pending"
-description = "A fallback that restarts the app after an error it cannot recover from (the u..."
-role = "production"
-context_files = []
-created_at = "2026-12-16T15:23:20"
-commits = []

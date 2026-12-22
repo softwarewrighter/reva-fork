@@ -77,6 +77,7 @@ await withChrome("panes", async ({ dt, url }) => {
   const { targetId } = await dt.send("Target.createTarget", { url: "about:blank" });
   const { sessionId } = await dt.send("Target.attachToTarget", { targetId, flatten: true });
   const S = (method, params) => dt.send(method, params, sessionId);
+  const P0 = S;
   const ev = async (expression) => (await S("Runtime.evaluate", { expression, returnByValue: true })).result.value;
   const until = async (what, expression) => {
     for (let i = 0; i < 100; i++) {
@@ -251,6 +252,29 @@ await withChrome("panes", async ({ dt, url }) => {
   await dt.send("Target.closeTarget", { targetId: pops[0].targetId });
   await until("the pane back", 'document.querySelectorAll(".p-text").length === 3');
   check("its window closed: the pane back", await count(), 3);
+  // two out, one left: it fills its window and takes typing (the user, 2026-12-22)
+  await click(".p-text", 2); await menu("pop");
+  await until("the Log out", 'document.querySelectorAll(".p-text").length === 2');
+  await click(".p-text", 0); await menu("pop");
+  await until("the Output out", 'document.querySelectorAll(".p-text").length === 1');
+  check("one pane left: it fills the window", await ev('document.querySelector(".p-text").getBoundingClientRect().height > 200'));
+  const notes = async () => ev('document.querySelector(".p-text textarea").value');
+  const notesWas = await notes();
+  await click(".p-text", 0);
+  await key("q", 81, 0, "q");
+  await until("typed", `document.querySelector(".p-text textarea").value !== ${JSON.stringify(notesWas)}`).catch(() => {});
+  check("and takes typing", (await notes()).includes("q"));
+  await key("Backspace", 8);
+  await menu("back");
+  await until("all back", 'document.querySelectorAll(".p-text").length === 3');
+  await sleep(300);
+  check("all back: their windows closed", (await popups()).length, 0);
+  // long lines wrap at the pane's width, the caret where the wrapped text puts it
+  await click(".p-text", 2);
+  await P0("Input.insertText", { text: "w".repeat(400) });
+  await until("the long line", 'document.querySelectorAll(".p-text textarea")[2].value.includes("w".repeat(400))').catch(() => {});
+  check("a long line wraps", await ev('(() => { const a = document.querySelectorAll(".p-text textarea")[2]; return a.scrollWidth <= a.clientWidth + 1; })()'));
+  check("the caret inside the pane", await ev('(() => { const p = document.querySelectorAll(".p-text")[2], c = p.querySelector(".p-caret").getBoundingClientRect(), r = p.getBoundingClientRect(); return c.left >= r.left && c.right <= r.right; })()'));
   await menu("popall");
   // a browser lets a click open one popup: the others stay (in the desktop app, all go)
   await until("a pane out", 'document.querySelectorAll(".p-text").length === 2');

@@ -11,6 +11,11 @@ Categories: `feat` new capability, `fix` a bug or wrong behavior,
 decision recorded, `plan` saga planning and reordering, `release` a
 version, `chore` bookkeeping (saga records, branch syncs).
 
+## 2026-12-22
+
+- 10:38 `chore` Step local-pane-windows-fixes complete (saga record): fast-check ok.
+- 10:35 `fix` Pane windows, after the user's first try in the desktop app (step 102 local-pane-windows-fixes): with the Log and Output in windows of their own, Notes could not be typed in: a box left with one pane drew it 2 px tall (drawn() now keeps it in a box that fills). Putting a pane back left its window behind, and windows piled up: WebKit's window.close reaches nothing in wry (no webViewDidClose), so the app now closes them (reva-desktop's pane_opened: the label of each window the page opened, in order; close_window; host.js paneWindows; popout.js asks and closes through it). Long lines in a text pane wrap at its width (white-space:pre-wrap; one-line fields still scroll), the caret placed where a hidden copy of the wrapped text puts it. open_url moved to commands.rs (windows.rs keeps 7 functions). test/panes.mjs: one pane left fills and takes typing, all back closes their windows, a long line wraps with the caret inside. docs/iup.md. `plan`: the step inserted after 101.
+
 ## 2026-12-21
 
 - 11:25 `chore` Step local-changes-merges complete (saga record): fast-check ok.

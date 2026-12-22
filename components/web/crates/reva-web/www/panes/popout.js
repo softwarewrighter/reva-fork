@@ -24,10 +24,15 @@ export function places(mode, n, area) {
 }
 
 export class Popouts {
-  /** `back(key, place)`: the person closed window `key` (where it was). */
-  constructor(back) {
-    this.wins = new Map(); // key → { win, place }
+  /**
+   * `back(key, place)`: the person closed window `key` (where it was).
+   * `host`: { opened(), close(label) } where the host makes the windows
+   * (the desktop app: WebKit's window.close does not reach it).
+   */
+  constructor(back, host) {
+    this.wins = new Map(); // key → { win, place, label? }
     this.back = back;
+    this.host = host;
     addEventListener("pagehide", () => this.close(() => true));
   }
 
@@ -43,6 +48,9 @@ export class Popouts {
       if (!win) return false;
       dress(win);
       this.wins.set(key, (e = { win, place }));
+      // the host's name for it, asked at once: it answers in the order opened
+      const asked = e;
+      this.host?.opened().then((label) => { asked.label = label; if (asked.gone && label) this.host.close(label); });
       this.watch();
     }
     e.win.document.title = title;
@@ -52,7 +60,13 @@ export class Popouts {
 
   /** Close the windows whose keys `which` picks (the program closed them, or the person put them back). */
   close(which) {
-    for (const [key, e] of this.wins) if (which(key)) { this.wins.delete(key); e.win.close(); }
+    for (const [key, e] of this.wins) {
+      if (!which(key)) continue;
+      this.wins.delete(key);
+      e.gone = true;
+      if (e.label) this.host.close(e.label);
+      else if (!this.host) e.win.close();
+    }
   }
 
   /** Each open window's place, kept up to date, and the ones the person closed. */

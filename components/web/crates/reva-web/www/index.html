@@ -300,6 +300,7 @@
     name: pkg?.id ?? host.package?.id ?? host.package?.name,
     onMenu: host.onMenu,
     arrange: host.arrangeWindows,
+    paneWindows: host.paneWindows,
     keys: { package: pkg?.keys ?? host.package?.keys?.join?.("\n"), saved: host.keys, save: host.saveKeys },
   });
   // In the split view, a dialog shown while nothing is drawn takes the

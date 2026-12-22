@@ -1,7 +1,13 @@
 //! More windows (the canvas, panes in windows of their own, tiled or
-//! cascaded), links in the browser, the Dock icon.
+//! cascaded), the Dock icon.
 
-use reva_desktop_pkg::paths::web_url;
+use std::collections::VecDeque;
+use std::sync::Mutex;
+
+/// The pane windows `popup` made that the page has not asked about yet,
+/// oldest first: the page asks (`pane_opened`) right after each
+/// `window.open`, in the same order, so the first is its window.
+static OPENED: Mutex<VecDeque<String>> = Mutex::new(VecDeque::new());
 
 /// Windows `open_window` may open: each is `<name>.html` from the page.
 const WINDOWS: &[(&str, f64, f64)] = &[("canvas", 820.0, 880.0)];
@@ -29,26 +35,6 @@ pub async fn open_window(app: tauri::AppHandle, name: String, title: String) -> 
         .build()
         .map(drop)
         .map_err(|e| format!("{name}: {e}"))
-}
-
-/// Open an http(s) link (the About dialog's) in the system browser.  Any
-/// other scheme is refused, so the page cannot launch local programs.
-#[tauri::command]
-pub fn open_url(url: String) -> Result<(), String> {
-    if !web_url(&url) {
-        return Err(format!("not an http(s) link: {url}"));
-    }
-    let mut c = if cfg!(target_os = "macos") {
-        std::process::Command::new("open")
-    } else if cfg!(windows) {
-        std::process::Command::new("explorer")
-    } else {
-        std::process::Command::new("xdg-open")
-    };
-    c.arg(&url)
-        .spawn()
-        .map(|mut child| drop(std::thread::spawn(move || child.wait())))
-        .map_err(|e| format!("{url}: {e}"))
 }
 
 /// Show `png` as the app's Dock and app-switcher icon.  macOS takes these
@@ -88,11 +74,37 @@ pub fn popup(
         .on_document_title_changed(|win, title| drop(win.set_title(&title)))
         .build();
     match made {
-        Ok(window) => NewWindowResponse::Create { window },
+        Ok(window) => {
+            if let Ok(mut q) = OPENED.lock() {
+                q.push_back(window.label().to_string());
+            }
+            NewWindowResponse::Create { window }
+        }
         Err(e) => {
             eprintln!("reva-desktop: a pane's window: {e}");
             NewWindowResponse::Deny
         }
+    }
+}
+
+/// The label of the pane window the page opened last (see `OPENED`), so
+/// it can close it: WebKit's `window.close()` reaches no handler of wry's
+/// (no `webViewDidClose`), and the window would stay.
+#[tauri::command]
+pub fn pane_opened() -> Option<String> {
+    OPENED.lock().ok()?.pop_front()
+}
+
+/// Close pane window `label` (one `popup` made; no other).
+#[tauri::command]
+pub async fn close_window(app: tauri::AppHandle, label: String) -> Result<(), String> {
+    use tauri::Manager;
+    if !label.starts_with("pane-") {
+        return Err(format!("not a pane's window: {label}"));
+    }
+    match app.get_webview_window(&label) {
+        Some(w) => w.destroy().map_err(|e| format!("{label}: {e}")),
+        None => Ok(()),
     }
 }
 
