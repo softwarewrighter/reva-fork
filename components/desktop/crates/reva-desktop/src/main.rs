@@ -114,7 +114,7 @@ fn build(
             windows::open_window,
             commands::open_url,
             windows::pane_opened,
-            windows::close_window,
+            windows::pane_window,
             windows::arrange_windows,
             commands::halt,
             sql::host_call

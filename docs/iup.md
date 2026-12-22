@@ -31,7 +31,8 @@ program is unchanged and does not know; its keys work as before.
 | put a pane in a window of its own | Layout, Pop the pane out, or back (`C-o d`); its window closed, it comes back to its place |
 | every pane in its own window, or all back | Layout, Every pane in its own window; All panes back in one window |
 | tile or cascade the windows | Layout, Tile the windows (`C-o t`); Cascade the windows (`C-o C-t`) |
-| go to another pane | click it, or Tab and Shift-Tab (also between windows) |
+| go to another pane | click it, or Tab and Shift-Tab (also between windows: the pane's window comes to the front) |
+| go to another window | click it, or the system's keys (Cmd-` on a Mac) |
 | close the window | `×` |
 
 Editing in a pane:

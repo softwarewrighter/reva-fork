@@ -95,17 +95,23 @@ pub fn pane_opened() -> Option<String> {
     OPENED.lock().ok()?.pop_front()
 }
 
-/// Close pane window `label` (one `popup` made; no other).
+/// Pane window `label` (one `popup` made; no other): `close` it, or
+/// `focus` it, to the front with the keyboard (Tab into a pane there:
+/// WebKit's `window.focus()`, like its `close()`, reaches nothing in wry).
+/// `focus` of `main` too, Tab back.
 #[tauri::command]
-pub async fn close_window(app: tauri::AppHandle, label: String) -> Result<(), String> {
+pub async fn pane_window(app: tauri::AppHandle, label: String, act: String) -> Result<(), String> {
     use tauri::Manager;
-    if !label.starts_with("pane-") {
+    let ours = label.starts_with("pane-") || (label == "main" && act == "focus");
+    let Some(w) = app.get_webview_window(&label).filter(|_| ours) else {
         return Err(format!("not a pane's window: {label}"));
+    };
+    match act.as_str() {
+        "close" => w.destroy(),
+        "focus" => w.set_focus(),
+        _ => return Err(format!("{label}: no {act}")),
     }
-    match app.get_webview_window(&label) {
-        Some(w) => w.destroy().map_err(|e| format!("{label}: {e}")),
-        None => Ok(()),
-    }
+    .map_err(|e| format!("{label}: {e}"))
 }
 
 /// Tile (a grid) or cascade (steps) every window of the app on the work
