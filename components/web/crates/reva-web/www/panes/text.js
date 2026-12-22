@@ -126,15 +126,25 @@ export class TextPane {
     return Math.round(this.font * 1.35);
   }
 
-  /** The caret's place in the text, in pixels from the first character. */
+  /**
+   * The caret's place in the text, in pixels from the first character:
+   * where a copy of the text, wrapped as the pane wraps it, puts a mark.
+   */
   point() {
-    const before = this.area.value.slice(0, this.at);
-    const line = before.slice(before.lastIndexOf("\n") + 1);
-    let col = "";
-    for (const c of line) col += c === "\t" ? " ".repeat(8 - (col.length % 8)) : c;
-    const ctx = (TextPane.ctx ??= document.createElement("canvas").getContext("2d"));
-    ctx.font = getComputedStyle(this.area).font;
-    return [ctx.measureText(col).width, (before.split("\n").length - 1) * this.lineHeight()];
+    const a = this.area, s = a.ownerDocument.defaultView.getComputedStyle(a);
+    if (!this.mirror) {
+      this.mirror = Object.assign(document.createElement("div"), { className: "p-mirror" });
+      this.mark = document.createElement("span");
+      this.el.append(this.mirror);
+    }
+    const m = this.mirror, key = [a.value.length, this.at, a.clientWidth, s.font, s.whiteSpace].join(" ");
+    if (key === this.pointKey && a.value === this.pointValue) return this.pointAt; // scrolling: the same place
+    for (const p of ["font", "lineHeight", "whiteSpace", "overflowWrap", "wordBreak", "tabSize", "letterSpacing"]) m.style[p] = s[p];
+    m.style.width = `${Math.max(1, a.clientWidth - 12)}px`; // its padding is 6
+    this.mark.textContent = "\u200b";
+    m.replaceChildren(a.value.slice(0, this.at), this.mark);
+    [this.pointKey, this.pointValue] = [key, a.value];
+    return (this.pointAt = [this.mark.offsetLeft, this.mark.offsetTop]);
   }
 
   /** Scroll as little as shows the caret. */

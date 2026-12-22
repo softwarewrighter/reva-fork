@@ -42,7 +42,8 @@ function macKey(e) {
 function drawn(node, made, out, save) {
   if (typeof node === "number") return out.has(node) ? null : made[node];
   const parts = node.kids.map((k, i) => ({ el: drawn(k, made, out, save), size: node.sizes?.[i] ?? 1, i })).filter((p) => p.el);
-  if (parts.length <= 1) return parts[0]?.el ?? null;
+  if (!parts.length) return null;
+  // one left (the rest in windows of their own): still in a box, which fills
   return tileBox(parts, node.row, (z) => {
     node.sizes = node.kids.map((_, i) => z[parts.findIndex((p) => p.i === i)] ?? node.sizes?.[i] ?? 1);
     save();
@@ -53,14 +54,15 @@ export class Panes {
   /**
    * `root`: the element to draw in.  `on`: { event(line), keys ({ package, saved, save }: keys.js),
    * code(key, shift, ctrl, alt), busy(), arrange(mode)? (the host tiles
-   * or cascades its windows; else only the panes' own move) }.  `name`: whose layout to keep.
+   * or cascades its windows; else only the panes' own move), paneWindows?
+   * (popout.js) }.  `name`: whose layout to keep.
    */
   constructor(root, on, name) {
     this.root = root;
     this.on = on;
     this.memory = new Memory(name);
     // panes in windows of their own; one the person closed comes back
-    this.pops = new Popouts((key, place) => this.returned(key, place));
+    this.pops = new Popouts((key, place) => this.returned(key, place), on.paneWindows);
     this.keys = new Keys(name, (text) => this.send(`keymap =${escape(text)}`), on.keys ?? {});
     this.reset();
   }

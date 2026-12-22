@@ -112,7 +112,9 @@ fn build(
             commands::print,
             keys::save_keys,
             windows::open_window,
-            windows::open_url,
+            commands::open_url,
+            windows::pane_opened,
+            windows::close_window,
             windows::arrange_windows,
             commands::halt,
             sql::host_call

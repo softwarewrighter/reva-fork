@@ -52,7 +52,9 @@ goes first to the program, whose own keys (F6, Ctrl-S, ...) come before
 editing.
 
 The pane with the keyboard has a coloured border and a blinking caret;
-the others keep a dim one. Scrollbars show only where the text does not
+the others keep a dim one. Long lines wrap at the pane's width (a
+one-line field scrolls instead); Up and Down still move by the text's
+lines, not the wrapped ones. Scrollbars show only where the text does not
 fit. Sizes, fonts and arrangement are remembered in the browser, per
 package and per dialog. The program never knows: it still has its one
 dialog, laid out its way.

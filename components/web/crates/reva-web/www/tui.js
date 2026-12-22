@@ -28,10 +28,12 @@ export class TuiPane {
    * `keys`: { package (the manifest's key table), saved (the host's,
    * the desktop app's file), save(text) (to keep them there) }.
    * `arrange(mode)`: the host tiles or cascades its windows.
+   * `paneWindows`: { opened(), close(label) }: the host's own pane windows.
    */
-  constructor(pane, { cells = false, name, onMenu, keys, arrange } = {}) {
+  constructor(pane, { cells = false, name, onMenu, keys, arrange, paneWindows } = {}) {
     this.pane = pane;
     this.arrange = arrange;
+    this.paneWindows = paneWindows;
     this.keys = keys;
     this.onMenu = onMenu;
     this.cells = cells;
@@ -63,6 +65,7 @@ export class TuiPane {
         busy: () => !this.waiter,
         keys: this.keys,
         arrange: this.arrange,
+        paneWindows: this.paneWindows,
       }, this.name);
     }
     this.mod = mod;
