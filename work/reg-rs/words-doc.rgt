@@ -1,0 +1,4 @@
+command = "scripts/words-list.sh --check"
+exit_code = 0
+timeout = 60
+desc = "docs/Reva-fork-WORDS.txt lists the words reva has at start-up"
