@@ -13,10 +13,15 @@ version, `chore` bookkeeping (saga records, branch syncs).
 
 ## 2026-12-22
 
+- 19:08 `chore` Step local-windows-cross complete (saga record): fast-check ok.
+- 17:36 `build` The Windows test build, made on this Mac (step 104 local-windows-cross; the user: no runners of their own registered with GitHub, build locally, GitHub only hosts the files). scripts/make-installer.sh --windows cross-compiles the NSIS setup.exe for x64 (Tauri's cargo-xwin runner; NSIS, LLVM with lld; the C runtime linked statically); scripts/sqlite-dll.sh makes sqlite3.lib with llvm-lib off Windows, naming the DLL (the .def names none: llvm-lib left it empty, and the program would not have loaded). scripts/windows-upload.sh (just windows-upload) puts it on GitHub as the pre-release windows-test, replaced each time: the setup.exe, a zip of reva-desktop.exe, sqlite3.dll, the licences and Workbench, get-windows.ps1 and SHA256SUMS; scripts/get-windows.ps1 fetches, checks and installs, or unpacks with -Portable. docs/INSTALL.md, Windows test builds.
+- 12:47 `chore` Merge #146 (step 103 local-pane-windows-focus) into dev.
+- 12:46 `chore` Merge #145 (step 102 local-pane-windows-fixes) into dev.
 - 12:28 `chore` Step local-pane-windows-focus complete (saga record): fast-check ok.
 - 10:57 `fix` Pane windows and the keyboard, after the user's second try (step 103 local-pane-windows-focus): Tab into a pane in a window of its own moved the program's focus there but left the keyboard in the main window (WebKit's window.focus() reaches nothing in wry, like its close()): the page now brings the window it moves the focus into to the front (popout.js raise; the desktop app's pane_window, close or focus, in place of close_window). Two carets blinked, one in each window, as each document keeps a focused pane of its own: only the pane with the program's focus blinks now. test/panes.mjs: one caret blinks, in one window (fails without the fix). docs/iup.md: Tab between windows, Cmd-`. `plan`: the step inserted after 102.
 - 10:38 `chore` Step local-pane-windows-fixes complete (saga record): fast-check ok.
 - 10:35 `fix` Pane windows, after the user's first try in the desktop app (step 102 local-pane-windows-fixes): with the Log and Output in windows of their own, Notes could not be typed in: a box left with one pane drew it 2 px tall (drawn() now keeps it in a box that fills). Putting a pane back left its window behind, and windows piled up: WebKit's window.close reaches nothing in wry (no webViewDidClose), so the app now closes them (reva-desktop's pane_opened: the label of each window the page opened, in order; close_window; host.js paneWindows; popout.js asks and closes through it). Long lines in a text pane wrap at its width (white-space:pre-wrap; one-line fields still scroll), the caret placed where a hidden copy of the wrapped text puts it. open_url moved to commands.rs (windows.rs keeps 7 functions). test/panes.mjs: one pane left fills and takes typing, all back closes their windows, a long line wraps with the caret inside. docs/iup.md. `plan`: the step inserted after 101.
+- 09:57 `chore` Merge #144 (docs/Reva-fork-WORDS.txt) into main.
 
 ## 2026-12-21
 
