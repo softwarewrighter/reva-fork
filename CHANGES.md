@@ -13,6 +13,7 @@ version, `chore` bookkeeping (saga records, branch syncs).
 
 ## 2026-12-22
 
+- 19:08 `chore` Step local-windows-cross complete (saga record): fast-check ok.
 - 17:36 `build` The Windows test build, made on this Mac (step 104 local-windows-cross; the user: no runners of their own registered with GitHub, build locally, GitHub only hosts the files). scripts/make-installer.sh --windows cross-compiles the NSIS setup.exe for x64 (Tauri's cargo-xwin runner; NSIS, LLVM with lld; the C runtime linked statically); scripts/sqlite-dll.sh makes sqlite3.lib with llvm-lib off Windows, naming the DLL (the .def names none: llvm-lib left it empty, and the program would not have loaded). scripts/windows-upload.sh (just windows-upload) puts it on GitHub as the pre-release windows-test, replaced each time: the setup.exe, a zip of reva-desktop.exe, sqlite3.dll, the licences and Workbench, get-windows.ps1 and SHA256SUMS; scripts/get-windows.ps1 fetches, checks and installs, or unpacks with -Portable. docs/INSTALL.md, Windows test builds.
 - 12:47 `chore` Merge #146 (step 103 local-pane-windows-focus) into dev.
 - 12:46 `chore` Merge #145 (step 102 local-pane-windows-fixes) into dev.
