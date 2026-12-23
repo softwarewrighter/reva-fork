@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
 # Make desktop installers: reva-desktop with a package (or plain Reva).
 #
-#   scripts/make-installer.sh [--native] [PACKAGE_DIR]     (just installer ...)
+#   scripts/make-installer.sh [--native|--windows] [PACKAGE_DIR]     (just installer ...)
 #
 # macOS: a universal .app in a .dmg (--native: this Mac's architecture
 # only, quicker); Linux: .deb and .rpm; Windows (Git Bash): an NSIS
-# setup.exe installing per user.  The installers land in target/installer/,
-# named NAME_PKGVERSION_reva-VERSION_ARCH.EXT (plain Reva: Reva_VERSION_ARCH.EXT).
+# setup.exe installing per user.  --windows on macOS or Linux: that
+# setup.exe for x64, cross-compiled (Tauri's cargo-xwin runner; needs
+# cargo install cargo-xwin, NSIS's makensis, LLVM with lld: on a Mac
+# brew install nsis llvm lld; cargo-xwin fetches Microsoft's CRT and SDK).  The installers land in
+# target/installer/, named NAME_PKGVERSION_reva-VERSION_ARCH.EXT (plain
+# Reva: Reva_VERSION_ARCH.EXT).
 #
 # The package's files ship read-only in the app (resources, package/); the
 # app finds them there when started without --package, and keeps the user's
@@ -18,11 +22,12 @@
 # (cargo install tauri-cli --version '^2' --locked) and node.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-usage() { sed -n '2,19p' "$0" | cut -c3-; exit "${1:-0}"; }
-native=0 pkg=""
+usage() { sed -n '2,22p' "$0" | cut -c3-; exit "${1:-0}"; }
+native=0 windows=0 pkg=""
 for a in "$@"; do
     case "$a" in
         --native) native=1 ;;
+        --windows) windows=1 ;;
         -h|--help) usage ;;
         -*) echo "make-installer: unknown option $a" >&2; usage 2 >&2 ;;
         *) pkg="$a" ;;
@@ -64,6 +69,18 @@ case "$(uname -s)" in
     MINGW*|MSYS*|CYGWIN*)
         "$root/scripts/sqlite-dll.sh" x64 >/dev/null
         dll="$(cygpath -m "$root/target/sqlite/sqlite3.dll")" ;;
+    *)  if [[ $windows == 1 ]]; then
+            for d in /opt/homebrew/opt/llvm/bin /opt/homebrew/opt/lld/bin /usr/local/opt/llvm/bin /usr/local/opt/lld/bin; do
+                [[ -d $d ]] && PATH="$d:$PATH"
+            done
+            export PATH
+            for tool in cargo-xwin makensis lld-link llvm-lib; do
+                command -v "$tool" >/dev/null || { echo "make-installer: --windows needs $tool (see --help)" >&2; exit 1; }
+            done
+            "$root/scripts/sqlite-dll.sh" x64 >/dev/null
+            export SQLITE3_LIB_DIR="$root/target/sqlite"
+            dll="$root/target/sqlite/sqlite3.dll"
+        fi ;;
 esac
 IFS=$'\t' read -r name pkgversion icon < <(node "$root/scripts/installer-config.mjs" "$version" "$out" "$stage" "$dll")
 config=("$out/tauri.json")
@@ -80,7 +97,10 @@ if [[ -n "$icon" ]]; then
 fi
 
 target=() tdir="$root/target/release"
-case "$(uname -s)" in
+case "$([[ $windows == 1 ]] && echo cross || uname -s)" in
+    cross)
+        bundles=nsis arch=x86_64
+        target=(--runner cargo-xwin --target x86_64-pc-windows-msvc) tdir="$root/target/x86_64-pc-windows-msvc/release" ;;
     Darwin)
         bundles=app,dmg arch=$(uname -m)
         # no Finder window: the dmg script skips its AppleScript layout under CI
