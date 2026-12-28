@@ -13,6 +13,7 @@ version, `chore` bookkeeping (saga records, branch syncs).
 
 ## 2026-12-28
 
+- 07:22 `release` 2026.1228.0, at the user's request: today's first merge to main, so the desktop app, its installers, the CLI and the live demo all show one current version (2026.1209.0 was the last release; the live demo still showed 2026.1128.0). Since 2026.1209.0: build provenance on releases (#130); a package with an icon builds on Windows (#131, CoSy's ask 30); Workbench, a stand-in for CoSy's window (#132), running a line from its Log (#139); fast checks per feature, the whole gate in the background (#133); dialogs as windows with resizable text panes (#134), editing in them (#135); pane layouts, drag, rotate and swap (#136); keys without function keys, the C-o prefix, the mark, a Keys dialog (#137), one key settings file (#138); panes in windows of their own, tiled or cascaded (#140, #141, #145, #146); docs/Reva-fork-WORDS.txt (#142); the Windows test build made on this Mac (#147). README, docs/windows-install.md and docs/INSTALL.md name 2026.1228.0. `plan`: step 105 local-release-2026-1228-0 inserted after 104.
 - 07:20 `docs` docs/windows-install.md, Test builds: the windows-test pre-release's installer, zip (reva-desktop.exe with sqlite3.dll), SHA256SUMS and get-windows.ps1, linked, with the one-line PowerShell install and -Portable (the user: the README's Windows page should link the test build's files).
 - 07:16 `chore` Merge #147 (step 104 local-windows-cross) into dev.
 
