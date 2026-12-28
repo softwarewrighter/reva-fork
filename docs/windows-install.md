@@ -29,6 +29,35 @@ Edge may say the file *isn't commonly downloaded*: choose **…**, then
 **Keep**, then **Show more**, **Keep anyway**. The app is new and not
 signed, so browsers do not know it yet.
 
+## Test builds
+
+Between releases, the newest build for testing is the pre-release
+**[windows-test](https://github.com/softwarewrighter/reva-fork/releases/tag/windows-test)**:
+newer than the release above (pane windows, Workbench), unsigned, and
+replaced by each new test build. Its files:
+
+- **[reva-fork-windows-x64-setup.exe](https://github.com/softwarewrighter/reva-fork/releases/download/windows-test/reva-fork-windows-x64-setup.exe)**:
+  the installer; it installs like the release (below), `sqlite3.dll`
+  included.
+- **[reva-fork-windows-x64.zip](https://github.com/softwarewrighter/reva-fork/releases/download/windows-test/reva-fork-windows-x64.zip)**:
+  the same program with nothing installed: `reva-desktop.exe`,
+  `sqlite3.dll` (keep the two together), the licences and the Workbench
+  test package.
+- [SHA256SUMS](https://github.com/softwarewrighter/reva-fork/releases/download/windows-test/SHA256SUMS)
+  and [get-windows.ps1](https://github.com/softwarewrighter/reva-fork/releases/download/windows-test/get-windows.ps1).
+
+Or let PowerShell (no administrator needed) download, check against
+`SHA256SUMS` and run the installer in one line:
+
+```text
+& ([scriptblock]::Create((irm https://github.com/softwarewrighter/reva-fork/releases/download/windows-test/get-windows.ps1)))
+```
+
+With `-Portable` after it, the script unpacks the zip into
+`%LOCALAPPDATA%\Programs\reva-fork-test` instead and prints how to start
+plain Reva and Workbench. How the build is made: [Installing
+Reva](INSTALL.md#windows-test-builds).
+
 ## Install
 
 1. Open the downloaded `Reva_2026.1209.0_x86_64-setup.exe`.
