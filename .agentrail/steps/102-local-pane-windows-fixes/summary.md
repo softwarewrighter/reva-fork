@@ -1,0 +1,1 @@
+Pane windows fixed after the user's first try: a lone pane fills its box (Notes was 2 px), the desktop app closes pane windows itself (pane_opened/close_window; wry has no webViewDidClose), long lines wrap with the caret from a hidden copy. panes.mjs checks all; fast-check ok. The app's window closing awaits the user's try.

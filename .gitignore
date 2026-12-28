@@ -7,6 +7,8 @@ target/
 # (lib/ui/notebook)
 /notebook.txt
 /notebook.bak
+# the Workbench test package, run from its folder
+/tests/workbench/workbench.txt
 # agentrail session logs: too large and too private for this public
 # repository. agentrail keeps them outside it now, and `agentrail shadow
 # push` copies them to the private shadow repository; this stays in case

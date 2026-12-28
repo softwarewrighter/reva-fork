@@ -157,3 +157,45 @@ fn undo_and_redo() {
     assert!(t.undo());
     assert_eq!(value(&t), "xy", "moving the caret ends a typing step");
 }
+
+#[test]
+fn words_pages_and_cutting() {
+    let c = chars("let  x1 = (a+b);\nnext");
+    assert_eq!(moved(&c, 0, Motion::WordRight), 3, "past the word");
+    assert_eq!(
+        moved(&c, 3, Motion::WordRight),
+        7,
+        "over the spaces, then x1"
+    );
+    assert_eq!(
+        moved(&c, 10, Motion::WordRight),
+        11,
+        "a run of marks is a word"
+    );
+    assert_eq!(moved(&c, 7, Motion::WordLeft), 5);
+    assert_eq!(moved(&c, 0, Motion::WordLeft), 0);
+    assert_eq!(moved(&c, c.len(), Motion::WordRight), c.len());
+    let mut t = Text::new("a\nb\nc\nd\ne\nf", true);
+    t.page = 2;
+    t.select(0, 0);
+    assert!(t.key(reva_ui_base::keys::PGDN));
+    assert_eq!(
+        line_col(&t.chars, t.caret),
+        (2, 0),
+        "a page is the pane's lines"
+    );
+    assert!(t.key(reva_ui_base::keys::PGUP | SHIFT));
+    assert_eq!(t.selection(), Some((0, 4)), "Shift extends");
+    let mut t = Text::new("say hello world", false);
+    assert!(t.key(BS | CTRL));
+    assert_eq!(value(&t), "say hello ", "Ctrl-Backspace: a word");
+    assert!(
+        !t.key('X' as u32 | CTRL),
+        "Ctrl-X with nothing selected is the program's"
+    );
+    t.select(0, 4);
+    assert!(t.key('X' as u32 | CTRL));
+    assert_eq!(value(&t), "hello ");
+    assert!(t.key('Z' as u32 | CTRL));
+    assert_eq!(value(&t), "say hello ", "one undo step");
+}

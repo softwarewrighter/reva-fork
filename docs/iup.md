@@ -4,20 +4,139 @@ Reva's GUI library runs on reva-fork unchanged: dialogs, boxes, buttons,
 labels, text, menus and timers through IUP (`needs ui/gui`), and drawing
 on canvases through CD (`needs ui/cd`). There is no native IUP or CD
 underneath. reva-fork answers their C functions itself and draws the
-dialogs as a text user interface (TUI) of character cells, the same in
-every front end. CD canvases are painted in the browser and the desktop
-app.
+dialogs: in the browser and the desktop app as [windows with real text
+panes](#windows-and-panes), at a terminal as a text user interface (TUI)
+of character cells. CD canvases are painted in the browser and the
+desktop app.
 
 Try it: `needs ui/cd-demo cd-demo`
 ([live demo](https://softwarewrighter.github.io/reva-fork/?eval=needs%20ui/cd-demo%20cd-demo)).
 
 ![An IUP dialog with a CD canvas](../images/cd-demo.png)
 
+## Windows and panes
+
+In the browser and the desktop app a dialog is a window in the page. The
+program is unchanged and does not know; its keys work as before.
+
+| To | Do |
+|---|---|
+| resize a pane | drag the divider beside it (double-click: both the same size) |
+| change one pane's font size | Ctrl or Command with `+` or `-`, or Ctrl and the wheel; `0` puts it back (unless the program uses those keys) |
+| arrange the panes | the **Layout** menu: stacked, side by side, two over one wide, one beside two, or the program's layout |
+| move a pane | drag it by its label onto another pane: onto an edge it goes there, onto the middle the two swap |
+| rotate the panes, or swap one with the next | Layout, Rotate the panes; Layout, Swap with the next pane (the pane you were typing in) |
+| change every pane's font size | Layout, Larger, Smaller or Normal text, every pane |
+| move or resize a second window | drag its title bar, or its right and bottom edges (the first fills the page: resize the app's window or the browser's) |
+| put a pane in a window of its own | Layout, Pop the pane out, or back (`C-o d`); its window closed, it comes back to its place |
+| every pane in its own window, or all back | Layout, Every pane in its own window; All panes back in one window |
+| tile or cascade the windows | Layout, Tile the windows (`C-o t`); Cascade the windows (`C-o C-t`) |
+| go to another pane | click it, or Tab and Shift-Tab (also between windows: the pane's window comes to the front) |
+| go to another window | click it, or the system's keys (Cmd-` on a Mac) |
+| close the window | `×` |
+
+Editing in a pane:
+
+| Keys | Do |
+|---|---|
+| arrows, Home, End, Page Up and Down | move; Page keys by the lines the pane shows |
+| Ctrl with Left or Right (Option on a Mac) | by words; with Backspace or Delete, delete a word |
+| Cmd with the arrows (a Mac) | to the ends of the line, or of the text |
+| Shift with any of these | select |
+| Ctrl-A, -E, -B, -F, -P, -N, -D, -H, -K | as in Emacs and the REPL |
+| Ctrl-C or Cmd-C, Cmd-X, Cmd-V or Ctrl-V | copy, cut, paste (a paste is one undo step) |
+| Ctrl-X | cut, unless the program uses it (the notebook's Ctrl-X Ctrl-E) |
+| Ctrl-Z or Cmd-Z; Ctrl-Y or Cmd-Shift-Z | undo; redo |
+
+Accented letters and other input methods compose as usual. Every key
+goes first to the program, whose own keys (F6, Ctrl-S, ...) come before
+editing.
+
+The pane with the keyboard has a coloured border and a blinking caret;
+the others keep a dim one. Long lines wrap at the pane's width (a
+one-line field scrolls instead); Up and Down still move by the text's
+lines, not the wrapped ones. Scrollbars show only where the text does not
+fit. Sizes, fonts and arrangement are remembered in the browser, per
+package and per dialog. The program never knows: it still has its one
+dialog, laid out its way.
+
+A pane in a window of its own is still the program's: its keys, its
+text and Tab work as before, and which panes are out, and where their
+windows were, are remembered with the rest. In the desktop app the
+window is a native one, and tiling or cascading moves every window of
+the app (the main one too) on its screen's work area; arrange them with
+the system's own tools as well. In a browser it is a popup: a click opens
+one (Every pane opens one at a time there), where popups are blocked the
+pane stays in the page, and only the popups tile or cascade (a page
+cannot move its own window). On Linux, WebKitGTK opens only one window
+per click too, for now.
+
+The Layout menu is in the menu bar above the windows in the browser; in
+the desktop app it is one of the app's own menus (on a Mac, in the menu
+bar at the top of the screen).
+
+### Keys without function keys
+
+Every key a program binds can be typed from the home row: a prefix,
+`C-o` (Ctrl-O), then a key. The program sees the key it binds and does
+not know. A program's own binding of a chord always comes first.
+
+| Keys | Do |
+|---|---|
+| `C-o 1` … `C-o 9`, `C-o 0`, `C-o -`, `C-o =` | F1 … F12 |
+| `C-o s 6`, `C-o c 6` (any digit) | Shift-F6, Ctrl-F6 |
+| `C-o e` | F6, or Shift-F6 when text is selected: run the line or the selection |
+| `C-o a` | Ctrl-F6 (run the last line again, in Workbench) |
+| `C-o w` | F8 (a second window, in Workbench) |
+| `C-o o` | the next pane |
+| `C-o C-+`, `C-o C--`, `C-o C-0` | this pane's text larger, smaller, normal |
+| `C-o d` | this pane in a window of its own, or back |
+| `C-o t`, `C-o C-t` | tile, cascade the windows |
+| `C-o ?` or `C-o ,` | the Keys dialog: this list, and the settings |
+| `C-o C-o` | a real Ctrl-O, to the program |
+| `C-g` | cancel a prefix |
+
+Selecting without a mouse, as in Emacs:
+
+| Keys | Do |
+|---|---|
+| `C-SPC` (or `C-o SPC`) | set the mark: the moves after it (`C-f C-b C-n C-p C-a C-e`, words, pages) select |
+| `C-o x` | swap the caret and the mark |
+| `C-o l`, `C-o p`, `C-o h` | select the line, the paragraph (a definition, between blank lines), everything |
+| `C-g` | drop the mark and the selection |
+
+The **Keys** dialog (the page's Keys button, Layout → Keys… in the
+desktop app, or `C-o ?`) lists them all and changes them: press a new
+prefix (`C-\`, `C-]`, `C-x`, ...; it warns when the chord is taken
+there, as `C-x` is cut on Windows and Linux), edit the table, or go back
+to the defaults. A package can give its own table in its manifest
+(`"keys"`, the table's lines); the person's choice comes first.
+
+Where the choice is kept:
+
+- **The desktop app** writes it to a file the terminal reads too, so one
+  change applies in both: `reva-fork/keys` in the user's config folder
+  (macOS `~/Library/Application Support/reva-fork/keys`, Linux
+  `$XDG_CONFIG_HOME/reva-fork/keys` or `~/.config/reva-fork/keys`,
+  Windows `%APPDATA%\reva-fork\keys`; `REVA_KEYS` names another file).
+  It holds the table as text and can be edited by hand.
+- **reva's full-screen dialogs** in a terminal read that file when the
+  first dialog opens. The terminal has no Keys dialog: `C-o ?` does
+  nothing there.
+- **A browser** keeps it in the page's storage, per package.
+
+Ctrl-C copies; with nothing selected it stops a program that is running
+on, and does not close the window, as it does in cells.
+
+Dialogs with a canvas, a list, tabs, a matrix or a menu are still drawn
+as cells. For cells always, put `?dialogs=cells` in the URL or
+`"dialogs": "cells"` in the package's manifest.
+
 ## Where it runs
 
 | Front end | Dialogs | CD canvases | Timers |
 |---|---|---|---|
-| browser, live demo, `reva-serve` | yes, in place of the REPL while shown (Ctrl-C or `[×]` closes the top dialog) | yes | yes |
+| browser, live demo, `reva-serve` | yes, in place of the REPL while shown (`×` closes one; in cells Ctrl-C or `[×]`) | yes | yes |
 | desktop app | yes (the same page) | yes | yes |
 | CLI at a terminal | yes, full screen (Ctrl-C closes the top dialog) | the frame only | no |
 | CLI with `--ui-script FILE` | printed, events from FILE (tests) | the drawing as a list | scripted (`timer H`) |

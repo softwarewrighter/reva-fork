@@ -1,0 +1,4 @@
+command = '''scripts/in-tempdir.sh sh -c 'cp "$ROOT"/tests/workbench/*.f . && "$REVA" --ui-script "$ROOT/tests/ui/workbench-keys.ui" start.f -e workbench -e ".\" back, depth \" depth ." -e bye < /dev/null''''
+timeout = 60
+exit_code = 0
+desc = "tests/workbench driven only by the alternate keys (C-o 6, C-o e, C-o s/c 6, C-o a, the mark C-SPC and C-o x, C-o l, C-o ?, C-o 1, C-o C-o): no function key pressed"

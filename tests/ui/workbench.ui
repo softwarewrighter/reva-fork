@@ -1,0 +1,46 @@
+# tests/workbench: each key and button once, on the program's first notes
+# (no workbench.txt).  Handles: 4 Output, 6 Notes, 8 Log, 11 Files, 12 Clear
+# stack, 13 Print top, 14 Keep, 15 Help, 16 the window.
+focus 6
+# F6: a line that prints, then one that leaves three numbers; F6 selects its
+# line, so Shift-F6 runs it once more
+key K_F6
+caret 6 2 1
+key K_F6
+key K_sF6
+# a definition, kept; then + and . three times on six numbers, and once more
+# on none: the stack underflow is repaired and the window goes on
+caret 6 3 1
+key K_F6
+screen 84x34
+caret 6 4 1
+key K_F6
+key K_cF6
+key K_cF6
+key K_cF6
+# an unknown word and a throw are reported
+caret 6 5 1
+key K_F6
+caret 6 6 1
+key K_F6
+# a line typed and run
+key K_END
+key K_CR
+type 4 5
+key K_F6
+screen 84x34
+click 13
+click 12
+click 11
+file /tmp/one.txt
+click 11
+cancel
+key K_cS
+key K_F1
+# the output kept in a second window, closed by its own close box; opened
+# again and left open when the main window closes
+key K_F8
+screen 84x34
+close 20
+click 14
+close 16

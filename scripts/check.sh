@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# The gate: everything that must pass before a commit (`just check`).
+# The whole gate, as CI and scripts/thorough-check.sh run it (`just
+# thorough-check`); after each feature, scripts/fast-check.sh.
 #
 #   scripts/check.sh            all of it
 #   scripts/check.sh --fast     skip the desktop component (Tauri)
@@ -60,7 +61,7 @@ done
 
 step "web: wasm build, node tests"
 "$root/scripts/build-web.sh" >/dev/null || fail "web: build-web.sh"
-for t in smoke lineedit ansi store about cd-pixels; do
+for t in smoke lineedit ansi store about cd-pixels panes; do
     # quiet when it passes; its transcript when it fails (in CI, the only look)
     if ! out=$(node "$root/components/web/crates/reva-web/test/$t.mjs" 2>&1); then
         echo "$out" | tail -40

@@ -12,88 +12,13 @@
 // packages.
 //
 //   node components/web/crates/reva-web/test/cd-pixels.mjs
-import { spawn, execFileSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
-import http from "node:http";
-import { tmpdir } from "node:os";
+import { readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { withChrome } from "./chrome.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
-const www = path.join(here, "..", "www");
 const example = path.join(here, "../../../../..", "examples/iup/cd-test.f");
-
-/** Chrome: $CHROME, the Mac's, Windows' usual places, or one on PATH. */
-function chrome() {
-  const mac = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
-  const win = ["PROGRAMFILES", "PROGRAMFILES(X86)", "LOCALAPPDATA"]
-    .map((v) => process.env[v] && path.join(process.env[v], "Google/Chrome/Application/chrome.exe"));
-  const found = [process.env.CHROME, mac, ...win].find((p) => p && existsSync(p));
-  if (found) return found;
-  const which = process.platform === "win32" ? ["where", []] : ["sh", ["-c"]];
-  for (const name of ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome"]) {
-    try {
-      const arg = which[0] === "sh" ? `command -v ${name}` : name;
-      return execFileSync(which[0], [...which[1], arg], { encoding: "utf8" }).split(/\r?\n/)[0].trim();
-    } catch { /* next */ }
-  }
-  return null;
-}
-
-/** www/ over HTTP on a free port of 127.0.0.1. */
-function serve() {
-  const TYPES = { ".html": "text/html", ".js": "text/javascript", ".wasm": "application/wasm",
-    ".css": "text/css", ".json": "application/json", ".png": "image/png", ".ico": "image/x-icon" };
-  const server = http.createServer((req, res) => {
-    const url = decodeURIComponent(new URL(req.url, "http://x").pathname);
-    const file = path.join(www, url.endsWith("/") ? url + "index.html" : url);
-    if (!file.startsWith(www)) { res.writeHead(403); res.end(); return; }
-    try {
-      const data = readFileSync(file);
-      res.writeHead(200, { "Content-Type": TYPES[path.extname(file)] ?? "application/octet-stream" });
-      res.end(data);
-    } catch { res.writeHead(404); res.end(); }
-  });
-  return new Promise((ok) => server.listen(0, "127.0.0.1", () => ok(server)));
-}
-
-/** Headless Chrome, and its DevTools WebSocket URL. */
-function launch(bin, profile) {
-  const proc = spawn(bin, [
-    "--headless=new", "--remote-debugging-port=0", `--user-data-dir=${profile}`,
-    "--no-first-run", "--no-default-browser-check", "--window-size=1024,768",
-    "--force-device-scale-factor=1", "about:blank",
-  ], { stdio: ["ignore", "ignore", "pipe"] });
-  return new Promise((ok, fail) => {
-    let err = "";
-    proc.stderr.on("data", (d) => {
-      err += d;
-      const m = err.match(/DevTools listening on (ws:\/\/\S+)/);
-      if (m) ok({ proc, ws: m[1] });
-    });
-    proc.on("exit", (code) => fail(new Error(`chrome exited ${code}: ${err}`)));
-  });
-}
-
-/** A DevTools connection: send(method, params, session) → result. */
-async function devtools(url) {
-  const ws = new WebSocket(url);
-  await new Promise((ok, fail) => { ws.onopen = ok; ws.onerror = fail; });
-  let id = 0;
-  const waiting = new Map();
-  ws.onmessage = (e) => {
-    const m = JSON.parse(e.data);
-    const w = waiting.get(m.id);
-    if (!w) return;
-    waiting.delete(m.id);
-    m.error ? w.fail(new Error(m.error.message)) : w.ok(m.result);
-  };
-  const send = (method, params = {}, sessionId) => new Promise((ok, fail) => {
-    waiting.set(++id, { ok, fail });
-    ws.send(JSON.stringify({ id, method, params, sessionId }));
-  });
-  return { send, close: () => ws.close() };
-}
 
 // In the page: make the IUP canvas 400x200 CSS pixels (as a window resize
 // would; the page reports the size, the VM redraws), then the colours at CD
@@ -152,19 +77,9 @@ const check = (what, got, want) => {
   console.log(`${ok ? "ok  " : "FAIL"} ${what}: ${got}${ok ? "" : ` (want ${want})`}`);
 };
 
-const bin = chrome();
-if (!bin) {
-  console.error("cd-pixels: no Chrome found (set CHROME to its path)");
-  process.exit(2);
-}
-const server = await serve();
-const profile = mkdtempSync(path.join(tmpdir(), "reva-cd-pixels-"));
-const { proc, ws } = await launch(bin, profile);
-try {
-  const dt = await devtools(ws);
+await withChrome("cd-pixels", async ({ dt, url: page }) => {
   // The example goes into the page's files (as an upload would put it), and
   // the page is opened again to include it, as a user would run it.
-  const page = `http://127.0.0.1:${server.address().port}/index.html`;
   const { targetId } = await dt.send("Target.createTarget", { url: page });
   const { sessionId } = await dt.send("Target.attachToTarget", { targetId, flatten: true });
   const put = `(async () => {
@@ -213,18 +128,5 @@ try {
     check("dotted line: background between them", got.gaps > 4, true);
     EXPECT.forEach(([what, , want], i) => check(what, got.all[i], want));
   }
-  dt.close();
-} finally {
-  const gone = new Promise((ok) => proc.on("exit", ok));
-  proc.kill();
-  await gone;
-  server.close();
-  // Chrome's helpers may still be writing to the profile after it exits:
-  // retry, and a leftover scratch folder is not a failure of the test.
-  try {
-    rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
-  } catch (e) {
-    console.error(`cd-pixels: left ${profile} (${e.code})`);
-  }
-}
+});
 process.exit(failed ? 1 : 0);

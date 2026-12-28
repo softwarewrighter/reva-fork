@@ -1,0 +1,1 @@
+Feature (the user, 2026-12-19): highlight and run a line from the Log pane. Workbench's F6 / Shift-F6 (and so C-o e) run the caret's line or the selection of the pane the key was pressed in (the callback's element), Notes, Log or Output, not always Notes. Golden workbench-keys shows a line run from the Log; Workbench's help says so.

@@ -1,0 +1,1 @@
+One key settings file: reva-ui-base keys_file (config folder per OS, REVA_KEYS); desktop save_keys command and read at start (before page storage); terminal reads it at the first dialog (keymap_line -> keymap event); tests and golden; docs/iup.md. Stacked on #137.

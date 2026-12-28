@@ -1,0 +1,1 @@
+Pane windows open in the desktop app on macOS: popout.js opens about:blank by name (WebKit gave window.open("") an empty URL that Tauri refused). fast-check ok; desktop app reinstalled locally for the user to test.

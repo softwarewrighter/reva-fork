@@ -1,0 +1,9 @@
+number = 105
+slug = "local-release-2026-1228-0"
+status = "completed"
+description = "Release 2026.1228.0 (the user, 2026-12-28: 2026.1209.0 is old, the live demo ..."
+role = "production"
+context_files = []
+created_at = "2026-12-28T07:22:01"
+completed_at = "2026-12-28T07:41:31"
+commits = ["1df7016dc9daa3c3d3b8875e888ef13009187ade"]

@@ -1,0 +1,4 @@
+command = '''scripts/in-tempdir.sh sh -c 'cp "$ROOT"/tests/workbench/*.f . && "$REVA" --ui-script "$ROOT/tests/ui/workbench.ui" start.f -e workbench -e ".\" back, depth \" depth ." -e "3 stars cr" -e "\" workbench.txt\" slurp type cr" -e bye < /dev/null''''
+timeout = 60
+exit_code = 0
+desc = "tests/workbench, the stand-in for CoSy's window: every key and button once (run a line, the selection, again; underflow, an unknown word and a throw reported; files, save, help, a second window), and back at ok>"

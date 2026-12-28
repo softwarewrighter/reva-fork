@@ -77,6 +77,7 @@ for f in index.html host.js reva.js reva-worker.js reva.wasm ui.js tui.js canvas
     cp "$WWW/$f" "$STAGE/$f"
 done
 cp -R "$WWW/ui" "$STAGE/ui"
+cp -R "$WWW/panes" "$STAGE/panes"
 cp "$ROOT/LICENSE" "$STAGE/LICENSE.txt"
 cp "$ROOT/LICENSE-MIT" "$STAGE/LICENSE-MIT.txt"
 
@@ -109,8 +110,9 @@ grep -q "name=\"reva-canvas\" content=\"$CANVAS\"" "$STAGE/index.html" \
 # (from "./x.js", import("./x.js"), new URL("./x.js"), not every quoted
 # "./x.js": wasm-bindgen's glue names the wasm's import module
 # "./reva_ui_web_bg.js", and stamping that key breaks the TUI; CoSy's ask 20).
-for f in "$STAGE"/*.js "$STAGE"/ui/*.js "$STAGE/index.html"; do
+for f in "$STAGE"/*.js "$STAGE"/ui/*.js "$STAGE"/panes/*.js "$STAGE/index.html"; do
     sed-rs -i -e "s#((from |import[(]|new URL[(])\"\\./[A-Za-z0-9_./-]+\\.js)\"#\\1?v=$site\"#g" \
+        -e "s#\"(panes/panes\\.css)\"#\"\\1?v=$site\"#g" \
         -e "s#'(reva_ui_web_bg\\.wasm)'#'\\1?v=$site'#g" "$f" || die "$f: could not stamp module URLs"
 done
 grep -q "\"./reva.js?v=$site\"" "$STAGE/index.html" || die "index.html: module URLs not stamped"

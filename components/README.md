@@ -105,11 +105,11 @@ scripts/build-serve.sh                    # → target/serve/reva-serve-VERSION-
 
 ## Tests
 
-The gate before every commit, from the repository root:
+From the repository root:
 
 ```bash
-just check            # fmt, clippy, tests, wasm + node tests, desktop, goldens, licenses, sw-checklist
-just check --fast     # the same without the desktop component
+just fast-check       # after each feature: what changed since dev, and the quick goldens (just check is the same)
+just thorough-check   # everything, on HEAD in its own worktree, in the background (--last: the result)
 ```
 
 `scripts/check.sh` lists the goldens known to fail on each OS (the list
@@ -125,7 +125,7 @@ just bench-guard --record   # (re)record this host's baseline in work/bench-guar
 
 It fails when a median is more than 15% (`TOLERANCE`) slower than the
 host's recorded baseline; timings only compare on the same machine, so
-each host has its own lines. It is not part of `just check` (it takes
+each host has its own lines. It is not part of either check (it takes
 about 17 s and timing is noisy on a busy machine). The pieces of the
 gate:
 

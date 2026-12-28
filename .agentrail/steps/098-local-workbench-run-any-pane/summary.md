@@ -1,0 +1,1 @@
+Workbench runs the caret's line or the selection of the Log too (F6, Shift-F6, C-o e), per-pane run words; Output keeps Notes' (it has the keyboard first; no IupSetFocus in the port). Golden workbench-keys runs from the Log both ways.

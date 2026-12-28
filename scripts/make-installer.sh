@@ -1,12 +1,16 @@
 #!/usr/bin/env bash
 # Make desktop installers: reva-desktop with a package (or plain Reva).
 #
-#   scripts/make-installer.sh [--native] [PACKAGE_DIR]     (just installer ...)
+#   scripts/make-installer.sh [--native|--windows] [PACKAGE_DIR]     (just installer ...)
 #
 # macOS: a universal .app in a .dmg (--native: this Mac's architecture
 # only, quicker); Linux: .deb and .rpm; Windows (Git Bash): an NSIS
-# setup.exe installing per user.  The installers land in target/installer/,
-# named NAME_PKGVERSION_reva-VERSION_ARCH.EXT (plain Reva: Reva_VERSION_ARCH.EXT).
+# setup.exe installing per user.  --windows on macOS or Linux: that
+# setup.exe for x64, cross-compiled (Tauri's cargo-xwin runner; needs
+# cargo install cargo-xwin, NSIS's makensis, LLVM with lld: on a Mac
+# brew install nsis llvm lld; cargo-xwin fetches Microsoft's CRT and SDK).  The installers land in
+# target/installer/, named NAME_PKGVERSION_reva-VERSION_ARCH.EXT (plain
+# Reva: Reva_VERSION_ARCH.EXT).
 #
 # The package's files ship read-only in the app (resources, package/); the
 # app finds them there when started without --package, and keeps the user's
@@ -18,11 +22,12 @@
 # (cargo install tauri-cli --version '^2' --locked) and node.
 set -euo pipefail
 root="$(cd "$(dirname "$0")/.." && pwd)"
-usage() { sed -n '2,19p' "$0" | cut -c3-; exit "${1:-0}"; }
-native=0 pkg=""
+usage() { sed -n '2,22p' "$0" | cut -c3-; exit "${1:-0}"; }
+native=0 windows=0 pkg=""
 for a in "$@"; do
     case "$a" in
         --native) native=1 ;;
+        --windows) windows=1 ;;
         -h|--help) usage ;;
         -*) echo "make-installer: unknown option $a" >&2; usage 2 >&2 ;;
         *) pkg="$a" ;;
@@ -64,19 +69,38 @@ case "$(uname -s)" in
     MINGW*|MSYS*|CYGWIN*)
         "$root/scripts/sqlite-dll.sh" x64 >/dev/null
         dll="$(cygpath -m "$root/target/sqlite/sqlite3.dll")" ;;
+    *)  if [[ $windows == 1 ]]; then
+            for d in /opt/homebrew/opt/llvm/bin /opt/homebrew/opt/lld/bin /usr/local/opt/llvm/bin /usr/local/opt/lld/bin; do
+                [[ -d $d ]] && PATH="$d:$PATH"
+            done
+            export PATH
+            for tool in cargo-xwin makensis lld-link llvm-lib; do
+                command -v "$tool" >/dev/null || { echo "make-installer: --windows needs $tool (see --help)" >&2; exit 1; }
+            done
+            "$root/scripts/sqlite-dll.sh" x64 >/dev/null
+            export SQLITE3_LIB_DIR="$root/target/sqlite"
+            dll="$root/target/sqlite/sqlite3.dll"
+        fi ;;
 esac
 IFS=$'\t' read -r name pkgversion icon < <(node "$root/scripts/installer-config.mjs" "$version" "$out" "$stage" "$dll")
 config=("$out/tauri.json")
 if [[ -n "$icon" ]]; then
     # the bundles' icon set (.icns, .ico, PNGs) from the package's PNG
     cargo tauri icon "$stage/$icon" -o "$out/icons" >/dev/null
-    printf '{"bundle": {"icon": ["%s/icons/32x32.png", "%s/icons/128x128.png", "%s/icons/icon.icns", "%s/icons/icon.ico"]}}\n' \
-        "$out" "$out" "$out" "$out" > "$out/icons.json"
+    # Git Bash converts the paths it passes as arguments (/d/a/x to D:/a/x),
+    # not those written into a file (CoSy's ask 30)
+    icons="$out/icons"
+    case "$(uname -s)" in MINGW*|MSYS*|CYGWIN*) icons="$(cygpath -m "$icons")" ;; esac
+    printf '{"bundle": {"icon": ["%s/32x32.png", "%s/128x128.png", "%s/icon.icns", "%s/icon.ico"]}}\n' \
+        "$icons" "$icons" "$icons" "$icons" > "$out/icons.json"
     config+=("$out/icons.json")
 fi
 
 target=() tdir="$root/target/release"
-case "$(uname -s)" in
+case "$([[ $windows == 1 ]] && echo cross || uname -s)" in
+    cross)
+        bundles=nsis arch=x86_64
+        target=(--runner cargo-xwin --target x86_64-pc-windows-msvc) tdir="$root/target/x86_64-pc-windows-msvc/release" ;;
     Darwin)
         bundles=app,dmg arch=$(uname -m)
         # no Finder window: the dmg script skips its AppleScript layout under CI
@@ -89,7 +113,8 @@ case "$(uname -s)" in
     MINGW*|MSYS*|CYGWIN*) bundles=nsis arch=$(uname -m) ;;
     *) echo "make-installer: no installers for $(uname -s)" >&2; exit 1 ;;
 esac
-rm -rf "$tdir/bundle"
+# (on a Mac the bundle folder is a link into bundles.noindex: components/desktop/build.sh)
+rm -rf "$tdir/bundle" "$root/target/bundles.noindex"
 args=()
 for c in "${config[@]}"; do args+=(--config "$c"); done
 "$root/components/desktop/build.sh" --bundle "${args[@]}" --bundles "$bundles" ${target[@]+"${target[@]}"}
@@ -106,5 +131,5 @@ while IFS= read -r f; do
     cp "$f" "$out/$name1"
     echo "installer: $out/$name1"
     n=$((n + 1))
-done < <(find "$tdir/bundle" \( -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' -o -name '*-setup.exe' \) -type f)
+done < <(find -H "$tdir/bundle" \( -name '*.dmg' -o -name '*.deb' -o -name '*.rpm' -o -name '*-setup.exe' \) -type f)
 [[ $n -gt 0 ]] || { echo "make-installer: no installer was made" >&2; exit 1; }

@@ -2,6 +2,7 @@
   "name": "Reva Demo",
   "title": "Reva Demo",
   "id": "reva-demo",
+  "icon": "icon.png",
   "start": ["demo.f"],
   "files": ["notes.txt"],
   "userFolder": "Reva Demo",

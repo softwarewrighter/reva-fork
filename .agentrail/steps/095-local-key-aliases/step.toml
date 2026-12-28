@@ -1,0 +1,9 @@
+number = 95
+slug = "local-key-aliases"
+status = "completed"
+description = "Home-row alternatives to the function keys (the user, 2026-12-17: an Emacs us..."
+role = "production"
+context_files = []
+created_at = "2026-12-17T14:18:03"
+completed_at = "2026-12-18T15:24:23"
+commits = ["2f3ac508729ae7480ca1954d80cbe5c8fe3d7999"]

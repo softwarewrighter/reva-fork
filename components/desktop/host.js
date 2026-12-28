@@ -38,6 +38,21 @@ export async function hostSetup() {
     // the open package's manifest keys for the About dialog (about.js)
     package: s.package ?? undefined,
     // links (About) open in the system browser, not in this window
+    // the Layout menu (menu.rs): its item's action to the page
+    // the person's key settings, in a file the terminal reads too
+    keys: s.keys ?? undefined,
+    saveKeys: (text) => invoke("save_keys", { text }).catch(report),
+    onMenu: (f) => globalThis.__TAURI__.event.listen("reva-menu", (e) => f(e.payload)),
+    // tile or cascade every window of the app (the Layout menu, C-o t)
+    arrangeWindows: (mode) => invoke("arrange_windows", { mode }).catch(report),
+    // a pane's window: which it is, right after window.open; closing it
+    // (WebKit's window.close does not reach the app)
+    paneWindows: {
+      opened: () => invoke("pane_opened").catch(() => null),
+      close: (label) => invoke("pane_window", { label, act: "close" }).catch(report),
+      // to the front with the keyboard ("main": the page's own window)
+      focus: (label) => invoke("pane_window", { label, act: "focus" }).catch(report),
+    },
     openUrl: (url) => invoke("open_url", { url }).catch(report),
     // SQLite for lib/db/sqlite: the VM's host calls, answered natively
     // (crates/reva-desktop/src/sql.rs) as { int }, { bytes } or { error }

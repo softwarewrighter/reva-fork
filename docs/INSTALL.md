@@ -11,7 +11,7 @@ are made, [Packaging](packaging.md).
 Each release on the
 [Releases page](https://github.com/softwarewrighter/reva-fork/releases)
 has one installer per system (`VERSION` is the release, for example
-`2026.1128.0`):
+`2026.1228.0`):
 
 | System | File | Supported |
 |---|---|---|
@@ -24,7 +24,11 @@ Older Linux systems are not supported: the app uses the system's SQLite,
 and needs version 3.45 or later, which Ubuntu 22.04 and Debian 12 do not
 have. `apt` says so and installs nothing.
 
-A release marked **Pre-release** is still being tested.
+A release marked **Pre-release** is still being tested. Each release's
+page lists the installers it has; for a system it has none for, build
+from [source](getting-started.md).
+Windows users: [Reva on Windows](windows-install.md) is the short version
+of this page.
 
 ## Download
 
@@ -33,7 +37,7 @@ file, and `SHA256SUMS` to check it. Or with the
 [GitHub CLI](https://cli.github.com):
 
 ```bash
-gh release download v2026.1128.0 --repo softwarewrighter/reva-fork \
+gh release download v2026.1228.0 --repo softwarewrighter/reva-fork \
     --pattern '*.deb' --pattern SHA256SUMS
 ```
 
@@ -44,15 +48,20 @@ with no `--pattern`, everything.)
 release built). The command prints `OK`, or, on Windows, `True`:
 
 ```bash
-grep Reva_2026.1128.0_x86_64.deb SHA256SUMS | sha256sum -c          # Linux
-grep Reva_2026.1128.0_universal.dmg SHA256SUMS | shasum -a 256 -c   # macOS
+grep Reva_2026.1228.0_x86_64.deb SHA256SUMS | sha256sum -c          # Linux
+grep Reva_2026.1228.0_universal.dmg SHA256SUMS | shasum -a 256 -c   # macOS
 ```
 
 ```text
 # Windows (PowerShell), in the folder you downloaded to:
-$f = "Reva_2026.1128.0_x86_64-setup.exe"
+$f = "Reva_2026.1228.0_x86_64-setup.exe"
 (Get-FileHash $f).Hash -eq ((Select-String $f SHA256SUMS).Line -split " ")[0]
 ```
+
+**Who built it.** Since 2026.1228.0, releases are built on the
+maintainer's Mac from `main` (`just release-upload`), so they carry no
+GitHub build provenance; `SHA256SUMS` is the check ([Reva on
+Windows](windows-install.md#is-it-safe) says more).
 
 ## Windows
 
@@ -86,7 +95,7 @@ $f = "Reva_2026.1128.0_x86_64-setup.exe"
 ## Ubuntu, Debian, Pop!_OS
 
 ```bash
-sudo apt install ./Reva_2026.1128.0_x86_64.deb
+sudo apt install ./Reva_2026.1228.0_x86_64.deb
 ```
 
 Give the path with `./` (or a full path): without it, `apt` looks for a
@@ -159,14 +168,14 @@ print `ok` or `FAIL` per check. They use a throwaway folder, never your
 Reva folder.
 
 ```bash
-bash check-installed.sh /usr/bin/reva-desktop "" 2026.1128.0                        # Linux
-bash check-installed.sh /Applications/Reva.app/Contents/MacOS/reva-desktop "" 2026.1128.0   # macOS
+bash check-installed.sh /usr/bin/reva-desktop "" 2026.1228.0                        # Linux
+bash check-installed.sh /Applications/Reva.app/Contents/MacOS/reva-desktop "" 2026.1228.0   # macOS
 ```
 
 ```text
 # Windows (PowerShell):
 powershell -ExecutionPolicy Bypass -File check-installed.ps1 `
-    -App "$env:LOCALAPPDATA\Reva\reva-desktop.exe" -RevaVersion 2026.1128.0
+    -App "$env:LOCALAPPDATA\Reva\reva-desktop.exe" -RevaVersion 2026.1228.0
 ```
 
 Testers: [the installer test plan](installer-test-plan.md).
@@ -181,3 +190,24 @@ not from this page, and install the same way, under its own name. A
 package keeps your files in **Documents/&lt;its folder&gt;** (CoSy:
 `Documents/CoSy`) instead of `~/Reva`; upgrading and uninstalling leave
 that folder too.
+
+## Windows test builds
+
+Between releases, a Windows build for testing is on GitHub as the
+pre-release **windows-test** (not a release: unsigned, replaced by each new
+test build). In PowerShell, the installer:
+
+```text
+& ([scriptblock]::Create((irm https://github.com/softwarewrighter/reva-fork/releases/download/windows-test/get-windows.ps1)))
+```
+
+or, with `-Portable` after it, the program, `sqlite3.dll` and the Workbench
+test package unpacked into `%LOCALAPPDATA%\Programs\reva-fork-test`, with
+nothing installed; the script prints how to start either. It checks each
+file against the build's `SHA256SUMS` first (`scripts/get-windows.ps1`).
+
+The build is made on a Mac, cross-compiled, and uploaded with
+`just windows-upload` (`scripts/windows-upload.sh`; once:
+`brew install nsis llvm lld` and `cargo install --locked cargo-xwin`;
+`cargo-xwin` downloads Microsoft's C runtime and Windows SDK to build
+with). `scripts/make-installer.sh --windows` makes only the installer.

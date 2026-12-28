@@ -40,6 +40,7 @@ fn event_lines() {
         Event::Focus(3),
         Event::Close(1),
         Event::Caret(4, 2, 5),
+        Event::Select(4, 3, 9),
     ] {
         assert_eq!(decode_event(&encode_event(&e)), Some(e));
     }

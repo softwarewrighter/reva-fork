@@ -35,6 +35,10 @@ pub struct Ui {
     /// CD's canvases on the IUP canvases (reva-cd); their drawings reach
     /// the renderer as the canvases' DRAW attribute.
     pub cd: reva_cd::state::Cd,
+    /// The text a `paste` or `keymap` event carries (an event is `Copy`).
+    pub carried: String,
+    /// The key aliases (C-o and the keys after it) and the mark keys.
+    pub keymap: crate::keytable::Keymap,
 }
 
 /// An event loop: `IupMainLoop`, or `IupPopup` of a dialog (it ends when
@@ -59,13 +63,22 @@ pub enum Event {
     /// A text element's caret put at a line and column, from 1 (a click
     /// into its text): IUP's CARET `"lin,col"`.
     Caret(Handle, u32, u32),
+    /// A text element's characters from one offset up to another selected,
+    /// the caret at the second (a drag over its text): IUP's SELECTIONPOS.
+    Select(Handle, u32, u32),
     /// A dialog's close box.
     Close(Handle),
     /// The renderer laid a canvas out at a width and height (pixels):
-    /// RESIZE_CB, then ACTION (the redraw).
+    /// RESIZE_CB, then ACTION (the redraw).  For a text, columns and lines
+    /// it shows (its Page Up and Down).
     Size(Handle, i32, i32),
     /// A running timer's TIME passed: its ACTION_CB.
     Timer(Handle),
+    /// Text pasted (`Ui::carried`): into the focused text, one undo step;
+    /// no key callbacks run, as in IUP.
+    Paste,
+    /// A new table of key aliases (`Ui::carried`; reva-ui's `keymap`).
+    Keymap,
 }
 
 /// A callback the host runs for an event: function `func` (for Reva, a

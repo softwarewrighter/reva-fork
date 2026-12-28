@@ -43,6 +43,8 @@ use reva_desktop_user::install::{about_package, bundle_resources, installed_pack
 
 mod commands;
 mod console;
+mod keys;
+mod menu;
 mod sql;
 mod windows;
 
@@ -108,8 +110,12 @@ fn build(
             commands::write_file,
             commands::remove_file,
             commands::print,
+            keys::save_keys,
             windows::open_window,
-            windows::open_url,
+            commands::open_url,
+            windows::pane_opened,
+            windows::pane_window,
+            windows::arrange_windows,
             commands::halt,
             sql::host_call
         ])
@@ -124,13 +130,17 @@ fn build(
             }
         })
         .setup(move |app| {
+            let handle = app.handle().clone();
             let mut w = tauri::WebviewWindowBuilder::new(app, "main", Default::default())
+                // panes in windows of their own (window.open)
+                .on_new_window(move |_url, features| windows::popup(&handle, features))
                 .title(&title)
                 .inner_size(1280.0, 860.0);
             if let Some((rgba, width, height)) = icon {
                 w = w.icon(tauri::image::Image::new_owned(rgba, width, height))?;
             }
             w.build()?;
+            menu::add(app)?;
             Ok(())
         })
         .build(context)

@@ -81,7 +81,7 @@ fn text_attributes_as_gui_reads_them() {
         Some("1 2 +\n5 dup\n\nbye")
     );
     assert_eq!(ui.get(text, "LINECOUNT").as_deref(), Some("4"));
-    assert!(ui.set(text, "SELECTIONPOS", Some("0:5")));
+    ui.event(Event::Select(text, 0, 5));
     assert_eq!(ui.get(text, "SELECTEDTEXT").as_deref(), Some("1 2 +"));
     assert!(!ui.set(text, "CARET", Some("x")));
     assert_eq!(ui.get(text, "FONT"), None);
@@ -254,4 +254,138 @@ fn a_popup_loop_inside_the_main_loop() {
     assert!(!ui.running(), "hiding the popup ends its loop too");
     ui.end_loop();
     assert_eq!(ui.loops, vec![Loop::Main]);
+}
+
+#[test]
+fn pasting_page_sizes_and_font_keys() {
+    let Tui {
+        mut ui,
+        dialog,
+        text,
+        ..
+    } = tui();
+    ui.show(dialog, 0, 0, false);
+    ui.carried = "6 7 *\r\n.\tx".into();
+    assert_eq!(ui.event(Event::Paste), None, "no key callbacks for a paste");
+    assert_eq!(ui.get(text, "VALUE").as_deref(), Some("6 7 *\n.\tx"));
+    ui.event(Event::Key('Z' as u32 | reva_ui_base::keys::CTRL));
+    assert_eq!(
+        ui.get(text, "VALUE").as_deref(),
+        Some(""),
+        "a paste is one undo step"
+    );
+    assert_eq!(
+        ui.event(Event::Size(text, 40, 7)),
+        None,
+        "a text has no RESIZE_CB"
+    );
+    assert_eq!(ui.texts[&text].page, 7);
+    ui.set(text, "VALUE", Some("new"));
+    assert_eq!(ui.texts[&text].page, 7, "kept when the program sets VALUE");
+    ui.tree.take_changes();
+    ui.event(Event::Key('=' as u32 | reva_ui_base::keys::CTRL));
+    let zoom = Change::Attr {
+        handle: text,
+        name: "ZOOM".into(),
+        value: Some("+".into()),
+    };
+    assert_eq!(ui.tree.take_changes(), vec![zoom], "the renderer is told");
+    assert_eq!(ui.get(text, "ZOOM"), None, "and it is not kept");
+}
+
+#[test]
+fn key_aliases_and_the_mark() {
+    use reva_ui::keytable::Keymap;
+    use reva_ui_base::keys::{CTRL, SP};
+    let Tui {
+        mut ui,
+        dialog,
+        text,
+        res,
+        ..
+    } = tui();
+    ui.show(dialog, 0, 0, false);
+    let c = |ch: char| Event::Key(ch.to_ascii_uppercase() as u32 | CTRL);
+    let k = |ch: char| Event::Key(ch as u32);
+    assert_eq!(ui.event(c('o')), None, "the prefix waits");
+    assert_eq!(
+        ui.event(k('6')).map(|c| c.func),
+        Some(0x1006),
+        "C-o 6 is F6"
+    );
+    assert_eq!(ui.event(c('o')), None);
+    assert_eq!(ui.event(k('s')), None, "s waits for its digit");
+    assert_eq!(
+        ui.event(k('6')).map(|c| c.func),
+        Some(0x2006),
+        "C-o s 6 is Shift-F6"
+    );
+    ui.set(text, "VALUE", Some("6 7 * .\n1 2"));
+    ui.set(text, "SELECTIONPOS", Some("0:3"));
+    ui.event(c('o'));
+    assert_eq!(
+        ui.event(k('e')).map(|c| c.func),
+        Some(0x2006),
+        "C-o e: the selection"
+    );
+    ui.set(text, "CARETPOS", Some("2"));
+    ui.event(c('o'));
+    assert_eq!(
+        ui.event(k('e')).map(|c| c.func),
+        Some(0x1006),
+        "C-o e: the line"
+    );
+    ui.event(c('o'));
+    assert_eq!(ui.event(c('g')), None, "C-g cancels");
+    assert_eq!(ui.event(k('x')), None);
+    assert_eq!(
+        ui.get(text, "VALUE").as_deref(),
+        Some("6 x7 * .\n1 2"),
+        "x typed again"
+    );
+    // the mark: C-SPC, then Emacs motions select
+    ui.set(text, "CARETPOS", Some("0"));
+    ui.event(Event::Key(SP | CTRL));
+    ui.event(c('f'));
+    ui.event(c('f'));
+    assert_eq!(ui.get(text, "SELECTIONPOS").as_deref(), Some("0:2"));
+    ui.event(c('g'));
+    assert_eq!(ui.get(text, "SELECTIONPOS"), None, "C-g drops it");
+    ui.event(c('o'));
+    ui.event(k('h'));
+    assert_eq!(
+        ui.get(text, "SELECTIONPOS").as_deref(),
+        Some("0:12"),
+        "C-o h: everything"
+    );
+    ui.event(c('o'));
+    ui.event(k('l'));
+    assert_eq!(
+        ui.get(text, "SELECTEDTEXT").as_deref(),
+        Some("1 2"),
+        "C-o l: the caret's line (the last, after C-o h)"
+    );
+    ui.event(c('o'));
+    ui.event(k('o'));
+    assert_eq!(ui.focus, Some(res), "C-o o: the next pane");
+    // a program's own chord wins; C-o C-o sends it
+    ui.tree.set_callback(res, "K_cO", Some(0x0F));
+    assert_eq!(ui.event(c('o')).map(|c| c.func), Some(0x0F));
+    ui.tree.set_callback(res, "K_cO", None);
+    ui.tree.set_callback(res, "K_ANY", Some(0xA));
+    ui.event(c('o'));
+    assert_eq!(
+        ui.event(c('o')).map(|c| c.func),
+        Some(0xA),
+        "C-o C-o: a real C-o"
+    );
+    ui.tree.set_callback(res, "K_ANY", None);
+    // another table: the prefix C-x
+    ui.carried = "prefix C-x\nr F6".into();
+    assert_eq!(ui.event(Event::Keymap), None);
+    ui.event(Event::Key(TAB | SHIFT));
+    ui.event(c('x'));
+    assert_eq!(ui.event(k('r')).map(|c| c.func), Some(0x1006));
+    assert_eq!(Keymap::parse("prefix C-o\n6 F99"), None, "a wrong line");
+    assert!(Keymap::default().table.len() > 40);
 }

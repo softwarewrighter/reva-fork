@@ -79,3 +79,26 @@ fn only_changed_cells_are_drawn() {
     draw(&mut none, Some(&b), &b).unwrap();
     assert!(!text(&none).contains('!'), "nothing changed, nothing drawn");
 }
+
+#[test]
+fn the_persons_keys_from_the_file() {
+    use reva_ui_term::keys::keymap_line;
+    let dir = std::env::temp_dir().join(format!("reva-keys-{}", std::process::id()));
+    std::fs::create_dir_all(&dir).unwrap();
+    let file = dir.join("keys");
+    assert_eq!(keymap_line(Some(&file)), None, "no file: the default keys");
+    std::fs::write(&file, "prefix C-x\nr F6\n").unwrap();
+    assert_eq!(
+        keymap_line(Some(&file)).as_deref(),
+        Some("keymap =prefix\\sC-x\\nr\\sF6"),
+        "the event line the model reads"
+    );
+    std::fs::write(&file, "\n  \n").unwrap();
+    assert_eq!(
+        keymap_line(Some(&file)),
+        None,
+        "an empty file: the defaults"
+    );
+    assert_eq!(keymap_line(None), None);
+    std::fs::remove_dir_all(&dir).unwrap();
+}

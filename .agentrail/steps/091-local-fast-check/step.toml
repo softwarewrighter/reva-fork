@@ -1,0 +1,9 @@
+number = 91
+slug = "local-fast-check"
+status = "completed"
+description = "The user (2026-12-16): no long gates in the way of work. just fast-check afte..."
+role = "production"
+context_files = []
+created_at = "2026-12-16T16:21:23"
+completed_at = "2026-12-16T17:32:44"
+commits = ["f2dec6d46612268c5e2d57489d8d3fa8066fba2c"]

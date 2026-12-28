@@ -106,6 +106,14 @@ reva_macros::machine_trait! {
             match answer {
                 HostAnswer::Reply(HostReply::Bytes(b)) => {
                     let line = String::from_utf8_lossy(&b).into_owned();
+                    // `paste =TEXT` (TEXT escaped as attribute values are)
+                    // `keymap =TEXT`: a new table of key aliases (reva-ui's keymap)
+                    for (verb, event) in [("paste =", Event::Paste), ("keymap =", Event::Keymap)] {
+                        if let Some(text) = line.strip_prefix(verb).and_then(reva_ui_base::codec::unescape) {
+                            self.ui.carried = text;
+                            return Ok(Some(event));
+                        }
+                    }
                     decode_event(&line).map(Some).ok_or_else(|| Fault::Unavailable(format!("ui: not an event: {line}")))
                 }
                 HostAnswer::Unavailable(why) => Err(Fault::Unavailable(why)),

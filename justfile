@@ -63,13 +63,29 @@ desktop-install:
 installer *ARGS:
     scripts/make-installer.sh {{ARGS}}
 
+# the Windows test build, cross-compiled here, onto GitHub as the windows-test pre-release (docs/INSTALL.md)
+windows-upload *ARGS:
+    scripts/windows-upload.sh {{ARGS}}
+
+# a release (the pre-release vVERSION) built on this Mac from main: .dmg, setup.exe, SHA256SUMS (docs/packaging.md section 6)
+release-upload *ARGS:
+    scripts/release-upload.sh {{ARGS}}
+
 # every deliverable (CLI, web, reva-serve, desktop) built through these recipes shows VERSION and this commit
 release-check *ARGS:
     scripts/release-check.sh "$@"
 
-# the gate before every commit: fmt, clippy, tests, goldens, licenses, sw-checklist (--fast skips the desktop)
+# the gate: fast-check, or thorough-check with REVA_CHECK=thorough
 check *ARGS:
-    scripts/check.sh "$@"
+    scripts/${REVA_CHECK:-fast}-check.sh "$@"
+
+# after each feature, a minute or two: the changed components, the quick goldens, the page, docs, sw-checklist
+fast-check *ARGS:
+    scripts/fast-check.sh "$@"
+
+# everything, on a commit in its own worktree, in the background of work now and then (--last: the result)
+thorough-check *ARGS:
+    scripts/thorough-check.sh "$@"
 
 # timing guard for refactors of hot code: medians vs this host's baseline (--record to set it)
 bench-guard *ARGS:

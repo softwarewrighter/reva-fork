@@ -1,0 +1,1 @@
+Pane layouts: arrangement tree of rows and columns, drag a pane by its label onto another's edge or middle, Layout menu (presets, program's, rotate, swap, every pane's font) in the page and as the desktop app's own menu; remembered per package and dialog. test/panes.mjs 45 checks. Desktop app installed locally for review (d6c8ee3).

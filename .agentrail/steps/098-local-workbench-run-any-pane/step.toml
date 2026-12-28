@@ -1,0 +1,9 @@
+number = 98
+slug = "local-workbench-run-any-pane"
+status = "completed"
+description = "Feature (the user, 2026-12-19): highlight and run a line from the Log pane. W..."
+role = "production"
+context_files = []
+created_at = "2026-12-19T12:10:17"
+completed_at = "2026-12-19T16:36:04"
+commits = ["49dba6d51280eefafa3143d80d5ebd311f812bc3"]

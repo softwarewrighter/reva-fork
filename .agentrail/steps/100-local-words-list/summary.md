@@ -1,0 +1,1 @@
+docs/Reva-fork-WORDS.txt: every word a plain reva has at start-up, by context, sorted; scripts/words-list.sh writes it from xwords, golden words-doc checks it. fast-check ok.

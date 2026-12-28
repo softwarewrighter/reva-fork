@@ -5,7 +5,7 @@
 # with MSVC's lib.exe.  Nothing is compiled.  macOS and Linux link the
 # system's SQLite instead (docs/sqlite.md), so this is for Windows only.
 #
-#   scripts/sqlite-dll.sh [x64|arm64]     (Git Bash; default x64)
+#   scripts/sqlite-dll.sh [x64|arm64]     (Git Bash, or macOS/Linux with LLVM; default x64)
 #
 # Leaves target/sqlite/{sqlite3.dll,sqlite3.def,sqlite3.lib}.  Then build
 # with SQLITE3_LIB_DIR set to that folder and the folder on PATH (tests
@@ -40,8 +40,15 @@ else
 fi
 rm -f "$out/$zip"
 
-# lib.exe: on PATH in a Developer shell, else found with vswhere
+# lib.exe: on PATH in a Developer shell, else found with vswhere; on macOS
+# or Linux (a Windows build made there: make-installer.sh --windows)
+# LLVM's llvm-lib, which takes the same options
 lib=$(command -v lib.exe || true)
+case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*) ;;
+    *) [[ -n "$lib" ]] || lib=$(command -v llvm-lib || ls /opt/homebrew/opt/llvm/bin/llvm-lib /usr/local/opt/llvm/bin/llvm-lib 2>/dev/null | head -1 || true)
+       [[ -n "$lib" ]] || { echo "sqlite-dll: llvm-lib not found (brew install llvm, or your system's llvm)" >&2; exit 1; } ;;
+esac
 if [[ -z "$lib" ]]; then
     vswhere="${PROGRAMFILES:-C:/Program Files} (x86)/Microsoft Visual Studio/Installer/vswhere.exe"
     [[ -x "$vswhere" ]] || vswhere="C:/Program Files (x86)/Microsoft Visual Studio/Installer/vswhere.exe"
@@ -49,6 +56,10 @@ if [[ -z "$lib" ]]; then
     lib=$("$vswhere" -latest -products '*' -find "VC/Tools/MSVC/*/bin/$host/$arch/lib.exe" | tr -d '\r' | head -1)
 fi
 [[ -n "$lib" ]] || { echo "sqlite-dll: lib.exe not found (install the Visual Studio Build Tools)" >&2; exit 1; }
-(cd "$out" && MSYS2_ARG_CONV_EXCL='*' "$lib" -nologo -def:sqlite3.def -out:sqlite3.lib -machine:"$arch")
+# the .def names no DLL: lib.exe takes it from -out, llvm-lib leaves it
+# empty (the program would not load), so it is named here
+(cd "$out" && { printf 'LIBRARY sqlite3.dll\n'; cat sqlite3.def; } > sqlite3-named.def \
+    && MSYS2_ARG_CONV_EXCL='*' "$lib" -nologo -def:sqlite3-named.def -out:sqlite3.lib -machine:"$arch" \
+    && rm -f sqlite3-named.def)
 echo "$VERSION $arch" > "$out/version"
 echo "sqlite-dll: $out has SQLite $VERSION ($arch): set SQLITE3_LIB_DIR=$PWD/$out and put it on PATH"
