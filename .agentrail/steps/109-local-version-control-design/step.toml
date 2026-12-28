@@ -1,8 +1,0 @@
-number = 109
-slug = "local-version-control-design"
-status = "pending"
-description = "CoSy's ask 27 (high; ba-cosy-zip-fork docs/reva-fork-asks.md): version contro..."
-role = "production"
-context_files = []
-created_at = "2026-12-16T09:00:30"
-commits = []

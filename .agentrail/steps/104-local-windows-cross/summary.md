@@ -1,0 +1,1 @@
+Windows test build made on this Mac: make-installer.sh --windows (cargo-xwin), sqlite-dll.sh with llvm-lib (DLL named), windows-upload.sh to the windows-test pre-release, get-windows.ps1. fast-check ok; the build not yet run on Windows.

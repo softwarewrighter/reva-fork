@@ -191,3 +191,24 @@ not from this page, and install the same way, under its own name. A
 package keeps your files in **Documents/&lt;its folder&gt;** (CoSy:
 `Documents/CoSy`) instead of `~/Reva`; upgrading and uninstalling leave
 that folder too.
+
+## Windows test builds
+
+Between releases, a Windows build for testing is on GitHub as the
+pre-release **windows-test** (not a release: unsigned, replaced by each new
+test build). In PowerShell, the installer:
+
+```text
+& ([scriptblock]::Create((irm https://github.com/softwarewrighter/reva-fork/releases/download/windows-test/get-windows.ps1)))
+```
+
+or, with `-Portable` after it, the program, `sqlite3.dll` and the Workbench
+test package unpacked into `%LOCALAPPDATA%\Programs\reva-fork-test`, with
+nothing installed; the script prints how to start either. It checks each
+file against the build's `SHA256SUMS` first (`scripts/get-windows.ps1`).
+
+The build is made on a Mac, cross-compiled, and uploaded with
+`just windows-upload` (`scripts/windows-upload.sh`; once:
+`brew install nsis llvm lld` and `cargo install --locked cargo-xwin`;
+`cargo-xwin` downloads Microsoft's C runtime and Windows SDK to build
+with). `scripts/make-installer.sh --windows` makes only the installer.

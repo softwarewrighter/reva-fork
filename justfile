@@ -63,6 +63,10 @@ desktop-install:
 installer *ARGS:
     scripts/make-installer.sh {{ARGS}}
 
+# the Windows test build, cross-compiled here, onto GitHub as the windows-test pre-release (docs/INSTALL.md)
+windows-upload *ARGS:
+    scripts/windows-upload.sh {{ARGS}}
+
 # every deliverable (CLI, web, reva-serve, desktop) built through these recipes shows VERSION and this commit
 release-check *ARGS:
     scripts/release-check.sh "$@"
