@@ -14,7 +14,7 @@ Start menu, and look at the window. That is what this plan is for.
 
 - The release to test: its page on the
   [Releases page](https://github.com/softwarewrighter/reva-fork/releases)
-  (`VERSION` below is its number, for example `2026.1128.0`).
+  (`VERSION` below is its number, for example `2026.1228.0`).
 - A machine (or a virtual machine) where Reva has **never** been
   installed, or where it was uninstalled and the `Reva` folder in your
   home folder deleted, so the first start is a real first start.

@@ -14,7 +14,7 @@ Ctrl-E, Cmd-Enter or F6; F1 lists the keys).
 
 **[Install on Windows](docs/windows-install.md)**: one download, no git,
 Rust or administrator rights
-([Reva_2026.1209.0_x86_64-setup.exe](https://github.com/softwarewrighter/reva-fork/releases/download/v2026.1209.0/Reva_2026.1209.0_x86_64-setup.exe),
+([Reva_2026.1228.0_x86_64-setup.exe](https://github.com/softwarewrighter/reva-fork/releases/download/v2026.1228.0/Reva_2026.1228.0_x86_64-setup.exe),
 a pre-release). [Is it safe?](docs/windows-install.md#is-it-safe) says
 how to check the file without building Reva.
 
@@ -107,7 +107,7 @@ The gate (`scripts/check.sh`) and the desktop smoke test run on Linux, macOS and
 Windows for every push and PR ([.github/workflows/ci.yml](.github/workflows/ci.yml)).
 
 **On Windows, without git or Rust:** download
-[Reva_2026.1209.0_x86_64-setup.exe](https://github.com/softwarewrighter/reva-fork/releases/download/v2026.1209.0/Reva_2026.1209.0_x86_64-setup.exe)
+[Reva_2026.1228.0_x86_64-setup.exe](https://github.com/softwarewrighter/reva-fork/releases/download/v2026.1228.0/Reva_2026.1228.0_x86_64-setup.exe)
 (a pre-release), run it, and start Reva from the Start menu; no
 administrator rights needed.
 [docs/windows-install.md](docs/windows-install.md) walks through it,

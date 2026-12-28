@@ -406,10 +406,11 @@ the CLI's `--version`, the web page's VM (banner, footer), reva-serve and
 the page inside it, and the desktop app (its version, and the page and VM
 built into it, `reva-desktop --about`) all show the new `VERSION` and
 HEAD; then the PR; when it merges, `dev` into `main` and publish, and
-push the tag `v` + `VERSION` on main's merge commit: the release
-workflow builds, checks and publishes plain Reva's installers as a
-GitHub pre-release (docs/packaging.md section 6), which the user makes a
-full release once testers report. Never
+`just release-upload` on main's merge commit (the user, 2026-12-28:
+releases are built on this Mac, GitHub only hosts them): the .dmg and the
+cross-compiled setup.exe, published as the GitHub pre-release `v` +
+`VERSION` (docs/packaging.md section 6), which the user makes a full
+release once testers report. Never
 release while any of them shows another version. The CHANGES release
 line says what was checked for each deliverable. Every build passes
 `VERSION` to its part (the desktop's `build.rs` gives it to Tauri).
@@ -501,7 +502,8 @@ system's on macOS and Linux, the official `sqlite3.dll` on Windows
 (`scripts/sqlite-dll.sh`).
 
 CI (`.github/workflows/ci.yml`) runs the gate and the desktop smoke test
-on Linux, macOS and Windows for pushes and PRs; Windows does not block
+on Linux and Windows for pushes and PRs (not macOS since 2026-12-28:
+this Mac runs it); Windows does not block
 yet (step local-windows-goldens). A PR is ready when CI is green.
 
 ## Workflow

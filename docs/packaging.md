@@ -3,9 +3,9 @@
 How to hand Reva to someone else: the `reva` binary, the static web page,
 and the desktop app's installers, with the license notices each must carry.
 Then Windows 10 and later: how to build for it, and a test plan. CI
-(`.github/workflows/ci.yml`) runs the gate and the installers on Linux,
-macOS and Windows; a release's installers are built and published by
-`.github/workflows/release.yml` (section 6).
+(`.github/workflows/ci.yml`) runs the gate and the installers on Linux
+and Windows (macOS: this Mac runs the gate); a release's installers are
+built on a Mac and published by `just release-upload` (section 6).
 
 What was first checked, and where, before CI (2026-10-25, Linux x86-64
 cloud machine):
@@ -381,19 +381,34 @@ Desktop (`-setup.exe` and `.msi` on the clean VMs):
 ## 6. CI and releases
 
 **CI** (`.github/workflows/ci.yml`, since step local-ci) runs on pushes
-and PRs, on Linux, macOS and Windows: the gate (`scripts/check.sh`), the
+and PRs, on Linux and Windows (not macOS since 2026-12-28, the user:
+GitHub's macOS runners kept not coming, and this Mac runs the gate): the gate (`scripts/check.sh`), the
 desktop smoke test, and the demo package's installers through a user's
 life (`scripts/installer-lifecycle.sh`, section 4).
 
-**Releases** (`.github/workflows/release.yml`, step
-local-release-workflow) publish reva-fork's own installers, plain Reva,
-as a GitHub pre-release. A package's installers (CoSy's) are released from
-its own repository. After `main` is updated from `dev` (the release order
-in CLAUDE.md), push the tag `v` + `VERSION` on main's merge commit:
+**Releases are built on a Mac** (the user, 2026-12-28; step 105
+local-release-2026-1228-0): after `main` is updated from `dev`, on
+main's merge commit, `just release-upload` (`scripts/release-upload.sh`)
+builds plain Reva's universal `.dmg` natively and its `setup.exe`
+cross-compiled (`scripts/make-installer.sh --windows`), and publishes
+them with `check-installed.sh`, `check-installed.ps1` and `SHA256SUMS`
+as the pre-release `v` + `VERSION` (the tag made on main's HEAD).
+`--dry-run` builds into `target/release-upload` only; `--add FILE`
+adds a file built elsewhere (a `.deb` from Linux), and `--append FILE`
+adds one to the published release, with its `SHA256SUMS` line. The
+installers are built, not installed: their checks open windows, so they
+are the testers'. A local build has no build provenance (below), only
+`SHA256SUMS`.
 
-```bash
-git tag "v$(cat VERSION)" origin/main && git push origin "v$(cat VERSION)"
-```
+The workflow below made releases until then (2026.1128.0, 2026.1209.0).
+It stays as a trial of the Linux and Windows installers, on a `feat/`
+branch, a PR that changes them, or by hand; a tag no longer starts it.
+
+**The release workflow** (`.github/workflows/release.yml`, step
+local-release-workflow) published reva-fork's own installers, plain Reva,
+as a GitHub pre-release. (A package's installers, CoSy's, are released
+from its own repository.) It was started by the tag `v` + `VERSION`
+pushed on main's merge commit; now only a trial run builds:
 
 The workflow refuses a tag that is not `v` + `VERSION`. Then:
 

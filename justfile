@@ -67,6 +67,10 @@ installer *ARGS:
 windows-upload *ARGS:
     scripts/windows-upload.sh {{ARGS}}
 
+# a release (the pre-release vVERSION) built on this Mac from main: .dmg, setup.exe, SHA256SUMS (docs/packaging.md section 6)
+release-upload *ARGS:
+    scripts/release-upload.sh {{ARGS}}
+
 # every deliverable (CLI, web, reva-serve, desktop) built through these recipes shows VERSION and this commit
 release-check *ARGS:
     scripts/release-check.sh "$@"

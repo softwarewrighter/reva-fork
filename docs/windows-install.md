@@ -15,10 +15,10 @@ source](getting-started.md); the installers for every system are in
 
 ## Download
 
-The current release is **2026.1209.0**, a pre-release (still being
+The current release is **2026.1228.0**, a pre-release (still being
 tested). Download the installer:
 
-**[Reva_2026.1209.0_x86_64-setup.exe](https://github.com/softwarewrighter/reva-fork/releases/download/v2026.1209.0/Reva_2026.1209.0_x86_64-setup.exe)**
+**[Reva_2026.1228.0_x86_64-setup.exe](https://github.com/softwarewrighter/reva-fork/releases/download/v2026.1228.0/Reva_2026.1228.0_x86_64-setup.exe)**
 (3.3 MB)
 
 Every release is on the
@@ -33,8 +33,8 @@ signed, so browsers do not know it yet.
 
 Between releases, the newest build for testing is the pre-release
 **[windows-test](https://github.com/softwarewrighter/reva-fork/releases/tag/windows-test)**:
-newer than the release above (pane windows, Workbench), unsigned, and
-replaced by each new test build. Its files:
+the release above or newer, unsigned, and replaced by each new test
+build. Its files:
 
 - **[reva-fork-windows-x64-setup.exe](https://github.com/softwarewrighter/reva-fork/releases/download/windows-test/reva-fork-windows-x64-setup.exe)**:
   the installer; it installs like the release (below), `sqlite3.dll`
@@ -60,7 +60,7 @@ Reva](INSTALL.md#windows-test-builds).
 
 ## Install
 
-1. Open the downloaded `Reva_2026.1209.0_x86_64-setup.exe`.
+1. Open the downloaded `Reva_2026.1228.0_x86_64-setup.exe`.
 2. Windows SmartScreen may say **Windows protected your PC**. Choose
    **More info**, then **Run anyway**.
 3. Follow the installer. It installs Reva for you only, into
@@ -110,7 +110,7 @@ from quickest to strongest:
    Download it next to the installer and, in PowerShell in that folder:
 
    ```text
-   $f = "Reva_2026.1209.0_x86_64-setup.exe"
+   $f = "Reva_2026.1228.0_x86_64-setup.exe"
    (Get-FileHash $f).Hash -eq ((Select-String $f SHA256SUMS).Line -split " ")[0]
    ```
 
@@ -120,10 +120,12 @@ from quickest to strongest:
    [VirusTotal](https://www.virustotal.com), which scans it with about 70
    antivirus engines. A new unsigned app may get a warning or two from
    lesser-known engines; many engines flagging it is a reason to stop.
-3. **It was built from this repository's public source.** Releases after
-   2026.1209.0 carry *build provenance*: a signed record, kept by GitHub,
-   that GitHub Actions built this exact file from this repository at the
-   release's commit, not someone's own computer. With the
+3. **It was built from this repository's public source.** Releases since
+   2026.1228.0 are built on the maintainer's computer from `main`, and
+   carry no such record; rebuilding from the release's commit is the
+   check. A release built by GitHub Actions carries *build provenance*: a
+   signed record, kept by GitHub, that GitHub Actions built this exact
+   file from this repository at the release's commit. With the
    [GitHub CLI](https://cli.github.com) installed (`winget install GitHub.cli`):
 
    ```text
@@ -149,7 +151,7 @@ check. It uses a throwaway folder, never your Reva folder:
 
 ```text
 powershell -ExecutionPolicy Bypass -File check-installed.ps1 `
-    -App "$env:LOCALAPPDATA\Reva\reva-desktop.exe" -RevaVersion 2026.1209.0
+    -App "$env:LOCALAPPDATA\Reva\reva-desktop.exe" -RevaVersion 2026.1228.0
 ```
 
 Testers: [the installer test plan](installer-test-plan.md) lists every
@@ -164,5 +166,5 @@ step and the report to send.
 | Reva starts but the window stays blank | install [WebView2](https://developer.microsoft.com/microsoft-edge/webview2/) (the *Evergreen Bootstrapper*) and start Reva again |
 
 Anything else: tell the person who sent you the link, with your Windows
-version (**Settings › System › About**), the release (2026.1209.0) and
+version (**Settings › System › About**), the release (2026.1228.0) and
 what you saw.
