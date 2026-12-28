@@ -120,10 +120,12 @@ from quickest to strongest:
    [VirusTotal](https://www.virustotal.com), which scans it with about 70
    antivirus engines. A new unsigned app may get a warning or two from
    lesser-known engines; many engines flagging it is a reason to stop.
-3. **It was built from this repository's public source.** Releases after
-   2026.1209.0 carry *build provenance*: a signed record, kept by GitHub,
-   that GitHub Actions built this exact file from this repository at the
-   release's commit, not someone's own computer. With the
+3. **It was built from this repository's public source.** Releases since
+   2026.1228.0 are built on the maintainer's computer from `main`, and
+   carry no such record; rebuilding from the release's commit is the
+   check. A release built by GitHub Actions carries *build provenance*: a
+   signed record, kept by GitHub, that GitHub Actions built this exact
+   file from this repository at the release's commit. With the
    [GitHub CLI](https://cli.github.com) installed (`winget install GitHub.cli`):
 
    ```text

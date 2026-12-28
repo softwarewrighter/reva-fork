@@ -58,10 +58,9 @@ $f = "Reva_2026.1228.0_x86_64-setup.exe"
 (Get-FileHash $f).Hash -eq ((Select-String $f SHA256SUMS).Line -split " ")[0]
 ```
 
-**Who built it.** From releases after 2026.1209.0, each installer also
-carries build provenance: `gh attestation verify FILE --repo
-softwarewrighter/reva-fork` checks that GitHub Actions built that exact
-file from this repository's source ([Reva on
+**Who built it.** Since 2026.1228.0, releases are built on the
+maintainer's Mac from `main` (`just release-upload`), so they carry no
+GitHub build provenance; `SHA256SUMS` is the check ([Reva on
 Windows](windows-install.md#is-it-safe) says more).
 
 ## Windows

@@ -8,14 +8,17 @@
 # even if a runner never came (the Windows installer is required); a
 # failed job re-run later adds its file to the release.
 #
-# Started by pushing the tag vVERSION (VERSION's text) on main's merge
-# commit; pushed to a feat/ branch or in a PR that changes the files
-# below, or run by hand, it builds and checks but publishes nothing.
+# Releases are no longer made here (the user, 2026-12-28): they are built
+# on a Mac and uploaded (scripts/release-upload.sh, just release-upload).
+# This workflow stays as a trial of the Linux and Windows installers
+# (built, installed, checked, uninstalled), not macOS: pushed to a feat/
+# branch or in a PR that changes the files below, or run by hand, it
+# publishes nothing.  A tag no longer starts it; the publish job below
+# runs only for one, so it is kept for a tag pushed by hand.
 name: release
 
 on:
   push:
-    tags: ["v*"]
     # a trial, publishing nothing: a feature branch changing what makes a
     # release (the paths below), by hand, or a PR changing it
     branches: ["feat/**"]
@@ -66,7 +69,7 @@ jobs:
       matrix:
         # Linux on 24.04, pinned: the oldest with the SQLite rusqlite needs
         # (3.45; the user, 2026-12-08: Ubuntu 24.04+, Debian 13+)
-        os: [ubuntu-24.04, macos-latest, windows-latest]
+        os: [ubuntu-24.04, windows-latest]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     defaults:
