@@ -11,6 +11,11 @@ Categories: `feat` new capability, `fix` a bug or wrong behavior,
 decision recorded, `plan` saga planning and reordering, `release` a
 version, `chore` bookkeeping (saga records, branch syncs).
 
+## 2026-12-28
+
+- 07:20 `docs` docs/windows-install.md, Test builds: the windows-test pre-release's installer, zip (reva-desktop.exe with sqlite3.dll), SHA256SUMS and get-windows.ps1, linked, with the one-line PowerShell install and -Portable (the user: the README's Windows page should link the test build's files).
+- 07:16 `chore` Merge #147 (step 104 local-windows-cross) into dev.
+
 ## 2026-12-22
 
 - 19:08 `chore` Step local-windows-cross complete (saga record): fast-check ok.
